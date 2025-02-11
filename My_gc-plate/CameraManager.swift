@@ -16,6 +16,8 @@ class CameraManager: NSObject {
     private var videoOutput: AVCaptureVideoDataOutput?
     private let systemPreferredCamera = AVCaptureDevice.default(for: .video)
 
+    private let ciContext = CIContext()
+    
     private var sessionQueue = DispatchQueue(label: "video.preview.session")
     
     private var addToPreviewStream: ((CGImage) -> Void)?
@@ -24,6 +26,10 @@ class CameraManager: NSObject {
         AsyncStream { continuation in
             addToPreviewStream = { cgImage in
                 continuation.yield(cgImage)
+            }
+            // Close the stream when the object is deinitialized
+            continuation.onTermination = { _ in
+                self.addToPreviewStream = nil
             }
         }
     }()
@@ -92,6 +98,27 @@ class CameraManager: NSObject {
         updateRotationAngle(to: .landscapeRight)
     }
     
+    func stopSession() {
+        if captureSession.isRunning {
+            captureSession.stopRunning()
+        }
+
+        // Remove all inputs and outputs to release memory
+        for input in captureSession.inputs {
+            captureSession.removeInput(input)
+        }
+        for output in captureSession.outputs {
+            captureSession.removeOutput(output)
+        }
+
+        // Release references
+        videoOutput?.setSampleBufferDelegate(nil, queue: nil)
+        videoOutput = nil
+        deviceInput = nil
+        sessionQueue = DispatchQueue(label: "video.preview.session") // Reset queue
+    }
+
+    
     func updateRotationAngle(to orientation: UIDeviceOrientation) {
         guard let connection = videoOutput?.connection(with: .video) else {
             print("No video connection available.")
@@ -117,7 +144,7 @@ class CameraManager: NSObject {
 extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
     
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let currentFrame = sampleBuffer.cgImage else {
+        guard let currentFrame = sampleBuffer.toCGImage(using: ciContext) else {
             print("Can't translate to CGImage")
             return
         }
@@ -128,17 +155,15 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
 
 
 extension CMSampleBuffer {
-    var cgImage: CGImage? {
-        let pixelBuffer: CVPixelBuffer? = CMSampleBufferGetImageBuffer(self)
-        guard let imagePixelBuffer = pixelBuffer else { return nil }
-        return CIImage(cvPixelBuffer: imagePixelBuffer).cgImage
+    func toCGImage(using context: CIContext) -> CGImage? {
+        guard let pixelBuffer = CMSampleBufferGetImageBuffer(self) else { return nil }
+        let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
+        return ciImage.toCGImage(using: context)
     }
 }
 
 extension CIImage {
-    var cgImage: CGImage? {
-        let ciContext = CIContext()
-        guard let cgImage = ciContext.createCGImage(self, from: self.extent) else { return nil }
-        return cgImage
+    func toCGImage(using context: CIContext) -> CGImage? {
+        return context.createCGImage(self, from: self.extent)
     }
 }

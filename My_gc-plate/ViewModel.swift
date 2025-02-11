@@ -10,6 +10,26 @@ import CoreImage
 import CoreGraphics
 import UIKit
 
+struct Car: Identifiable {
+    let id = UUID()
+    let plate: String
+    var status: CarStatus
+    var parkStatus: ParkStatus
+    var blockedBy: [String] = []// array of plates of cars that block the user current one
+    // owner??
+}
+
+enum CarStatus: String {
+    case traveling = "Traveling"
+    case parked = "Parked"
+}
+
+enum ParkStatus: String {
+    case free = "Free"
+    case blocked = "Blocked"
+}
+
+
 @Observable
 class ViewModel {
     
@@ -20,6 +40,15 @@ class ViewModel {
     var isCameraViewPresented = false
     
     let licensePlatePattern = "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
+    
+    var myCars: [Car]? = [
+        Car(plate: "GC333ZZ", status: .parked, parkStatus: .free),
+        Car(plate: "TC3100ZZ", status: .parked, parkStatus: .free),
+        Car(plate: "AC3101ZZ", status: .traveling, parkStatus: .free),
+        Car(plate: "DD113ZZ", status: .parked, parkStatus: .blocked)]
+    var currentCar: Car?
+    var isCurrentCarViewPresented = false
+    
     
     private let cameraManager = CameraManager()
     

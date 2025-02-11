@@ -14,6 +14,8 @@ struct CameraView: View {
     
     @Binding var image: CGImage?
     
+    let cameraManager = CameraManager()
+    
     var body: some View {
         GeometryReader { geometry in
             if let image = image {
@@ -27,6 +29,9 @@ struct CameraView: View {
                                         .frame(width: geometry.size.width,
                            height: geometry.size.height)
             }
+        }
+        .onDisappear {
+            cameraManager.stopSession()
         }
     }
 }

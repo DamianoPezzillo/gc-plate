@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7FBDD2AB2D5A0CFA008A5A49 /* SelectionOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */; };
+		7FBDD2AD2D5A1D96008A5A49 /* CurrentCarDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */; };
 		7FDE2A4E2D562A8A004416F2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7FDE2A4D2D562A8A004416F2 /* Assets.xcassets */; };
 		7FDE2A512D562A8A004416F2 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7FDE2A502D562A8A004416F2 /* Preview Assets.xcassets */; };
 		7FDE2A742D562C9E004416F2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDE2A732D562C9E004416F2 /* ContentView.swift */; };
@@ -40,6 +42,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionOptionsView.swift; sourceTree = "<group>"; };
+		7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentCarDetailView.swift; sourceTree = "<group>"; };
 		7FDE2A462D562A88004416F2 /* My_gc-plate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "My_gc-plate.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7FDE2A4D2D562A8A004416F2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7FDE2A502D562A8A004416F2 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -108,6 +112,8 @@
 			children = (
 				7FDE2A872D562EEB004416F2 /* ALPR.mlmodel */,
 				7FDE2A7F2D562D21004416F2 /* CameraView.swift */,
+				7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */,
+				7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */,
 				7FDE2A7D2D562D07004416F2 /* CameraManager.swift */,
 				7FDE2A7B2D562CF0004416F2 /* NewGCApp.swift */,
 				7FDE2A792D562CE1004416F2 /* OCR.swift */,
@@ -284,6 +290,8 @@
 				7FDE2A882D562EEB004416F2 /* ALPR.mlmodel in Sources */,
 				7FDE2A762D562CC4004416F2 /* YOLO.swift in Sources */,
 				7FDE2A782D562CD5004416F2 /* ViewModel.swift in Sources */,
+				7FBDD2AD2D5A1D96008A5A49 /* CurrentCarDetailView.swift in Sources */,
+				7FBDD2AB2D5A0CFA008A5A49 /* SelectionOptionsView.swift in Sources */,
 				7FDE2A7E2D562D07004416F2 /* CameraManager.swift in Sources */,
 				7FDE2A742D562C9E004416F2 /* ContentView.swift in Sources */,
 			);
