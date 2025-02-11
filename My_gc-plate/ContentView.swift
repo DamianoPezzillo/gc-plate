@@ -68,10 +68,13 @@ struct ContentView: View {
             }
             
             
-
+             
             // Camera Button
             Button(action: {
                 viewModel.isCameraViewPresented = true
+                Task {
+                    await viewModel.handleCameraPreviews()
+                }
             }) {
                 Text("📸 Open Camera")
                     .frame(maxWidth: .infinity)
@@ -86,6 +89,7 @@ struct ContentView: View {
             
         }
         .padding()
+
     }
 }
 

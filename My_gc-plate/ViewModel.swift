@@ -51,14 +51,16 @@ class ViewModel {
     
     
     private let cameraManager = CameraManager()
-    
+   /*
     init() {
         Task {
-            await handleCameraPreviews()
+             await handleCameraPreviews()
         }
     }
+    */
     
     func handleCameraPreviews() async {
+        print("entering handleCameraFunction")
         var lastOCRRunTime: Date = .distantPast
         
         for await image in cameraManager.previewStream {
@@ -139,6 +141,70 @@ class ViewModel {
             }
         }
     }
+    
+    /*
+    func handleCameraPreviews() async {
+        print("entered handleCameraPreviews()")
+        await MainActor.run {
+            isCameraViewPresented = true  // ✅ Show camera view
+        }
+        
+        var lastOCRRunTime: Date = .distantPast
+        for await image in cameraManager.previewStream {
+            await MainActor.run {
+                if let boundingBox = self.boundingBox {
+                    if let boxedImage = self.drawBoundingBoxOnCGImage(image: image, boundingBox: boundingBox) {
+                        self.currentFrame = boxedImage
+                        return
+                    }
+                }
+                currentFrame = image
+            }
+            
+            // OCR Processing every 5 seconds
+            let currentTime = Date()
+            guard currentTime.timeIntervalSince(lastOCRRunTime) >= 5 else { continue }
+            lastOCRRunTime = currentTime
+            
+            guard let image = currentFrame else { continue }
+            
+            await withCheckedContinuation { continuation in
+                guard let boundingBox = boundingBox else {
+                    continuation.resume()
+                    return
+                }
+                
+                guard let croppedImage = cropImage(image, to: boundingBox) else {
+                    continuation.resume()
+                    return
+                }
+                
+                OCRManager.shared.run(image: croppedImage) { [weak self] text, error in
+                    guard let self = self else { return }
+                    if let error = error {
+                        print("Error: \(error.localizedDescription)")
+                        continuation.resume()
+                        return
+                    }
+                    
+                    let cleanedText = text.replacingOccurrences(of: "-", with: "").replacingOccurrences(of: " ", with: "")
+                    
+                    for text in cleanedText.split(separator: "\n") {
+                        if let licensePlate = self.matchingPattern(from: String(text), with: self.licensePlatePattern) {
+                            Task { @MainActor in
+                                self.recognizedText = licensePlate
+                                self.isCameraViewPresented = false  // ✅ Hide camera after recognizing plate
+                            }
+                            break
+                        }
+                    }
+                    
+                    continuation.resume()
+                }
+            }
+        }
+    }
+    */
     
     private func cropImage(_ image: CGImage, to boundingBox: CGRect) -> CGImage? {
         let croppingRect = CGRect(

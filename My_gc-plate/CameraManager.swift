@@ -50,11 +50,12 @@ class CameraManager: NSObject {
             return isAuthorized
         }
     }
-    
+    // Attiva la telecamera anche all'apertura dell'app
     override init() {
         super.init()
         
         Task {
+            print("attivando camera da cameraManager")
             await configureSession()
             await startSession()
         }
