@@ -86,7 +86,9 @@ struct ContentView: View {
             .sheet(isPresented: $viewModel.isCameraViewPresented) {
                 CameraView(isPresented: $viewModel.isCameraViewPresented, recognizedText: $viewModel.recognizedText, image: $viewModel.currentFrame)
             }
-            
+            .sheet(isPresented: $viewModel.isSelectionViewPresented) {
+                SelectionOptionsView(isPresented: $viewModel.isSelectionViewPresented, recognizedText: $viewModel.recognizedText)
+            }
         }
         .padding()
 

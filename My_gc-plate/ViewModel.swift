@@ -38,6 +38,7 @@ class ViewModel {
     
     var recognizedText: String = ""
     var isCameraViewPresented = false
+    var isSelectionViewPresented = false
     
     let licensePlatePattern = "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
     
@@ -51,17 +52,12 @@ class ViewModel {
     
     
     private let cameraManager = CameraManager()
-   /*
-    init() {
-        Task {
-             await handleCameraPreviews()
-        }
-    }
-    */
     
+    /*
     func handleCameraPreviews() async {
         print("entering handleCameraFunction")
         var lastOCRRunTime: Date = .distantPast
+        
         
         for await image in cameraManager.previewStream {
             await MainActor.run {
@@ -72,21 +68,24 @@ class ViewModel {
                     }
                 }
                currentFrame = image
-           }
+            }
             
+            // YOLO section
             if let image = currentFrame {
                 Task {
                     do {
                         let (confidence, rect) = try await YOLO.shared.runAsync(image: image)
                         await MainActor.run {
                             self.boundingBox = rect
+                            print(rect)
                         }
                     } catch {
                         print("Error running YOLO: \(error)")
                     }
                 }
             }
-            
+            /*
+            // OCR section
             let currentTime = Date()
             guard currentTime.timeIntervalSince(lastOCRRunTime) >= 5 else {
                 continue
@@ -139,18 +138,21 @@ class ViewModel {
                 }
                 
             }
+             */
+             
         }
     }
+     */
     
-    /*
     func handleCameraPreviews() async {
-        print("entered handleCameraPreviews()")
-        await MainActor.run {
-            isCameraViewPresented = true  // ✅ Show camera view
-        }
+        print("Entering handleCameraPreviews")
         
         var lastOCRRunTime: Date = .distantPast
+        var frameCounter = 0 // Frame skipping for efficiency
+        
         for await image in cameraManager.previewStream {
+            frameCounter += 1
+            
             await MainActor.run {
                 if let boundingBox = self.boundingBox {
                     if let boxedImage = self.drawBoundingBoxOnCGImage(image: image, boundingBox: boundingBox) {
@@ -161,7 +163,24 @@ class ViewModel {
                 currentFrame = image
             }
             
-            // OCR Processing every 5 seconds
+            // 🛑 Process YOLO only every x frames
+            if frameCounter % 20 == 0, let image = currentFrame {
+                Task {
+                    do {
+                        let (confidence, rect) = try await YOLO.shared.runAsync(image: image)
+                        print(confidence)
+                        print("YOLO rect: \(rect)")
+                        await MainActor.run {
+                            self.boundingBox = rect
+                        }
+                    } catch {
+                        print("Error running YOLO: \(error)")
+                    }
+                }
+            }
+            
+            
+
             let currentTime = Date()
             guard currentTime.timeIntervalSince(lastOCRRunTime) >= 5 else { continue }
             lastOCRRunTime = currentTime
@@ -179,21 +198,31 @@ class ViewModel {
                     return
                 }
                 
+                print("OCR bounding box: \(boundingBox)")
+                print("OCR cropped image width: \(croppedImage.width)")
+                print("OCR cropped image height: \(croppedImage.height)")
+                
                 OCRManager.shared.run(image: croppedImage) { [weak self] text, error in
                     guard let self = self else { return }
+                    
                     if let error = error {
-                        print("Error: \(error.localizedDescription)")
+                        print("OCR Error: \(error.localizedDescription)")
                         continuation.resume()
                         return
                     }
                     
-                    let cleanedText = text.replacingOccurrences(of: "-", with: "").replacingOccurrences(of: " ", with: "")
+                    let cleanedText = text.replacingOccurrences(of: "-", with: "")
+                        .replacingOccurrences(of: " ", with: "")
+                        .replacingOccurrences(of: "•", with: "") 
+                    
+                    print("Recognized Text: \(cleanedText)")
                     
                     for text in cleanedText.split(separator: "\n") {
-                        if let licensePlate = self.matchingPattern(from: String(text), with: self.licensePlatePattern) {
+                        if let licensePlate = matchingPattern(from: String(text), with: licensePlatePattern) {
                             Task { @MainActor in
                                 self.recognizedText = licensePlate
-                                self.isCameraViewPresented = false  // ✅ Hide camera after recognizing plate
+                                self.isCameraViewPresented = false
+                                self.isSelectionViewPresented = true
                             }
                             break
                         }
@@ -202,10 +231,15 @@ class ViewModel {
                     continuation.resume()
                 }
             }
+            
+            // ✅ Free memory after processing
+            await MainActor.run {
+                self.currentFrame = nil
+            }
         }
     }
-    */
-    
+
+    /*
     private func cropImage(_ image: CGImage, to boundingBox: CGRect) -> CGImage? {
         let croppingRect = CGRect(
             x: boundingBox.origin.x,
@@ -215,6 +249,33 @@ class ViewModel {
         )
         return image.cropping(to: croppingRect)
     }
+    */
+    private func cropImage(_ image: CGImage, to boundingBox: CGRect) -> CGImage? {
+        // Ensure the image's width and height are captured correctly
+        let imageWidth = CGFloat(image.width)
+        let imageHeight = CGFloat(image.height)
+        
+        // Convert normalized coordinates to pixel values
+        let x = boundingBox.origin.x * imageWidth
+        let y = (1 - boundingBox.origin.y - boundingBox.height) * imageHeight  // Flip y-axis for Core Graphics
+        let width = boundingBox.width * imageWidth
+        let height = boundingBox.height * imageHeight
+        
+        // Debugging: Print the scaling and cropping rect values
+        print("Image Size: \(imageWidth) x \(imageHeight)")
+        print("Normalized Bounding Box: \(boundingBox)")
+        print("Calculated Crop Rect: x: \(x), y: \(y), width: \(width), height: \(height)")
+        
+        // Ensure the calculated crop rect is within image bounds
+        let croppedRect = CGRect(x: max(0, x), y: max(0, y), width: min(width, imageWidth - x), height: min(height, imageHeight - y))
+        
+        // Debugging: Print the final cropping rect
+        print("Final Cropping Rect: \(croppedRect)")
+        
+        // Perform the cropping operation
+        return image.cropping(to: croppedRect)
+    }
+
     
     private func matchingPattern(from text: String, with pattern: String) -> String? {
         let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
