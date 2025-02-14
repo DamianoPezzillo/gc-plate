@@ -14,7 +14,7 @@ struct SelectionOptionsView: View {
     @Binding var recognizedText: String
     
     var body: some View {
-        VStack {
+        VStack(spacing: 20) {
             // recognized plate
             Text(recognizedText)
                 .font(.largeTitle)
@@ -36,7 +36,7 @@ struct SelectionOptionsView: View {
             Button(action: {
                             reportBlockingCar()
                         }) {
-                            Text("🚧 This car blocks mine")
+                            Text("🚧 Mark this car as blocker")
                                 .frame(maxWidth: .infinity)
                                 .padding()
                                 .background(Color.red)
@@ -44,17 +44,18 @@ struct SelectionOptionsView: View {
                                 .cornerRadius(10)
                         }
             
-            // I have parked this car button
+            // I am blocking this car
             Button(action: {
-                            registerParkedCar()
+                            reportBlockingCar()
                         }) {
-                            Text("🅿️ I parked this car")
+                            Text("🚧 Mark my car as blocker")
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.blue)
+                                .background(Color.red)
                                 .foregroundColor(.white)
                                 .cornerRadius(10)
                         }
+            
             
             // Close Button
                         Button(action: {

@@ -15,8 +15,10 @@ struct Car: Identifiable {
     let plate: String
     var status: CarStatus
     var parkStatus: ParkStatus
-    var blockedBy: [String] = []// array of plates of cars that block the user current one
+    var blockedBy: String = ""// plate of the blocker car
     // owner??
+    // car blocked
+    var releaseTime: Date?
 }
 
 enum CarStatus: String {
@@ -25,8 +27,9 @@ enum CarStatus: String {
 }
 
 enum ParkStatus: String {
-    case free = "Free"
-    case blocked = "Blocked"
+    case free = "Free to go"
+    case blocked = "Blocked by a car"
+    case blocker = "Blocking a car"
 }
 
 
@@ -39,16 +42,18 @@ class ViewModel {
     var recognizedText: String = ""
     var isCameraViewPresented = false
     var isSelectionViewPresented = false
+    var isCurrentCarViewPresented = false
+    var isTimePickerPresented = false
     
     let licensePlatePattern = "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
     
     var myCars: [Car]? = [
         Car(plate: "GC333ZZ", status: .parked, parkStatus: .free),
-        Car(plate: "TC3100ZZ", status: .parked, parkStatus: .free),
+        Car(plate: "TC3100ZZ", status: .parked, parkStatus: .blocker),
         Car(plate: "AC3101ZZ", status: .traveling, parkStatus: .free),
         Car(plate: "DD113ZZ", status: .parked, parkStatus: .blocked)]
     var currentCar: Car?
-    var isCurrentCarViewPresented = false
+    
     
     
     private let cameraManager = CameraManager()
@@ -271,7 +276,7 @@ class ViewModel {
         
         // Debugging: Print the final cropping rect
         print("Final Cropping Rect: \(croppedRect)")
-        
+            
         // Perform the cropping operation
         return image.cropping(to: croppedRect)
     }
