@@ -42,6 +42,19 @@ struct CurrentCarDetailView: View {
                 let blocker = "debug_blocker"
                 Section(header: Text("Blocker details")) {
                     InfoRow(label: "Blocker's Plate", value: blocker)
+                    InfoRow(label: "Release Time", value: formattedReleaseTime)
+                    
+                    Button(action: {
+                        viewModel.isTimePickerPresented = true
+                        // viewModel.informBlockerOfReleaseTime(blocker)
+                    }) {
+                        Text("Set Release Time")
+                            .frame(maxWidth: .infinity)
+                            // .padding()
+                            // .background(Color.orange)
+                            // .foregroundColor(.white)
+                            .cornerRadius(10)
+                    }
                     
                     Button(action: {
                         // viewModel.requestImmediateRelease(from: blocker)
@@ -50,21 +63,11 @@ struct CurrentCarDetailView: View {
                             .frame(maxWidth: .infinity)
                             // .padding()
                             // .background(Color.red)
-                            //.foregroundColor(.white)
+                            .foregroundColor(.red)
                             .cornerRadius(10)
                     }
                     
-                    Button(action: {
-                        viewModel.isTimePickerPresented = true
-                        // viewModel.informBlockerOfReleaseTime(blocker)
-                    }) {
-                        Text("Inform Blocker of Freeing Time")
-                            .frame(maxWidth: .infinity)
-                            // .padding()
-                            // .background(Color.orange)
-                            // .foregroundColor(.white)
-                            .cornerRadius(10)
-                    }
+                    
                     
                 }
             }

@@ -24,8 +24,8 @@ struct TimePickerView: View {
                 // chiudere sheet e segnalare all'utente successo operazione
             }
             .padding()
-            .background(Color.blue)
-            .foregroundColor(.white)
+            // .background(Color.blue)
+            // .foregroundColor(.white)
             .cornerRadius(10)
         }
     }

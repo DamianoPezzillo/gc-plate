@@ -118,6 +118,7 @@
 				7FDE2A7F2D562D21004416F2 /* CameraView.swift */,
 				7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */,
 				7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */,
+				7F3E38B32D5F8011003B99DE /* TimePickerView.swift */,
 				7F3E38B12D5F5699003B99DE /* ChatView.swift */,
 				7FDE2A7D2D562D07004416F2 /* CameraManager.swift */,
 				7FDE2A7B2D562CF0004416F2 /* NewGCApp.swift */,
@@ -127,7 +128,6 @@
 				7FDE2A732D562C9E004416F2 /* ContentView.swift */,
 				7FDE2A4D2D562A8A004416F2 /* Assets.xcassets */,
 				7FDE2A4F2D562A8A004416F2 /* Preview Content */,
-				7F3E38B32D5F8011003B99DE /* TimePickerView.swift */,
 			);
 			path = "My_gc-plate";
 			sourceTree = "<group>";

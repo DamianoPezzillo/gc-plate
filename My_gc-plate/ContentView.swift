@@ -38,10 +38,43 @@ struct ContentView: View {
                     .sheet(isPresented: $viewModel.isCurrentCarViewPresented) {
                         CurrentCarDetailView(car: currentCar, viewModel: viewModel)
                         }
+                    
+                    if currentCar.parkStatus == .blocker || currentCar.parkStatus == .blocked{
+                        //&& immediate relase
+                        //Immediate Release section
+                        VStack(spacing: 10) {
+                            Text(currentCar.parkStatus == .blocker ? "The blocked car requested immediate release" : "The blocker car was notified of the release request")
+                                .font(.title2)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .bold()
+                            
+                            //Text(viewModel.countdownText)
+                            //  .font(.largeTitle)
+                            //  .bold()
+                            
+                            if (currentCar.parkStatus == .blocker) {
+                                Text("Release the car as soon as possible or police will be called.")
+                                    .font(.title3)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.horizontal)
+                            }
+                            
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(currentCar.parkStatus == .blocker ? Color.red : Color.blue)
+                        .foregroundColor(.white)
+                        .cornerRadius(10)
+                        .onAppear {
+                            // viewModel.startCountdown()
+                        }
+                    }
                 }
                 .padding()
             }
-
+            
             // My Cars Section
             VStack() {
                 Text("🚙 My Cars")
