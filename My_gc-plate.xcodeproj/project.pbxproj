@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		7F3E38B22D5F5699003B99DE /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3E38B12D5F5699003B99DE /* ChatView.swift */; };
 		7F3E38B42D5F8011003B99DE /* TimePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3E38B32D5F8011003B99DE /* TimePickerView.swift */; };
 		7FBDD2AB2D5A0CFA008A5A49 /* SelectionOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */; };
 		7FBDD2AD2D5A1D96008A5A49 /* CurrentCarDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */; };
@@ -44,7 +43,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		7F3E38B12D5F5699003B99DE /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		7F3E38B32D5F8011003B99DE /* TimePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimePickerView.swift; sourceTree = "<group>"; };
 		7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionOptionsView.swift; sourceTree = "<group>"; };
 		7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentCarDetailView.swift; sourceTree = "<group>"; };
@@ -119,7 +117,6 @@
 				7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */,
 				7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */,
 				7F3E38B32D5F8011003B99DE /* TimePickerView.swift */,
-				7F3E38B12D5F5699003B99DE /* ChatView.swift */,
 				7FDE2A7D2D562D07004416F2 /* CameraManager.swift */,
 				7FDE2A7B2D562CF0004416F2 /* NewGCApp.swift */,
 				7FDE2A792D562CE1004416F2 /* OCR.swift */,
@@ -294,7 +291,6 @@
 				7FDE2A802D562D21004416F2 /* CameraView.swift in Sources */,
 				7FDE2A7A2D562CE1004416F2 /* OCR.swift in Sources */,
 				7FDE2A882D562EEB004416F2 /* ALPR.mlmodel in Sources */,
-				7F3E38B22D5F5699003B99DE /* ChatView.swift in Sources */,
 				7FDE2A762D562CC4004416F2 /* YOLO.swift in Sources */,
 				7FDE2A782D562CD5004416F2 /* ViewModel.swift in Sources */,
 				7F3E38B42D5F8011003B99DE /* TimePickerView.swift in Sources */,

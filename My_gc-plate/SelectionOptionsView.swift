@@ -18,7 +18,9 @@ struct SelectionOptionsView: View {
             // recognized plate
             Text(recognizedText)
                 .font(.largeTitle)
+                .bold()
                 .padding()
+            
             
             // register car button
             Button(action: {
@@ -39,7 +41,7 @@ struct SelectionOptionsView: View {
                             Text("🚧 Mark this car as blocker")
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.red)
+                                .background(Color.orange)
                                 .foregroundColor(.white)
                                 .cornerRadius(10)
                         }
@@ -64,8 +66,6 @@ struct SelectionOptionsView: View {
                             Text("Cancel")
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.gray)
-                                .foregroundColor(.white)
                                 .cornerRadius(10)
                         }
                     }

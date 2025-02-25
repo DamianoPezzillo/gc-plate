@@ -11,27 +11,26 @@ import CoreGraphics
 import UIKit
 
 struct Car: Identifiable {
-    let id = UUID()
+    var id: String { plate } // Usa plate come identificatore univoco
     let plate: String
-    var status: CarStatus
-    var parkStatus: ParkStatus
-    var blockedBy: String = ""// plate of the blocker car
-    // owner??
-    // car blocked
-    var releaseTime: Date?
+    var status: CarStatus = .free
+    var blockingRelationship : BlockingRelationship?
+    // var owner (device id)
 }
 
 enum CarStatus: String {
-    case traveling = "Traveling"
-    case parked = "Parked"
+    case parked_blocker = "Blocking a car"
+    case parked_blocked = "Blocked by a car"
+    case free = "Free"
 }
 
-enum ParkStatus: String {
-    case free = "Free to go"
-    case blocked = "Blocked by a car"
-    case blocker = "Blocking a car"
+struct BlockingRelationship {
+    let id = UUID()
+    let blockerCar: String // Plate string
+    let blockedCar: String // Plate string
+    var askedRelease: Bool = false
+    var releaseTime: Date?
 }
-
 
 @Observable
 class ViewModel {
@@ -48,106 +47,15 @@ class ViewModel {
     let licensePlatePattern = "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
     
     var myCars: [Car]? = [
-        Car(plate: "GC333ZZ", status: .parked, parkStatus: .free),
-        Car(plate: "TC3100ZZ", status: .parked, parkStatus: .blocker),
-        Car(plate: "AC3101ZZ", status: .traveling, parkStatus: .free),
-        Car(plate: "DD113ZZ", status: .parked, parkStatus: .blocked)]
+        Car(plate: "GC333ZZ", status: .free),
+        Car(plate: "TC3100ZZ", status: .parked_blocker, blockingRelationship: BlockingRelationship(blockerCar: "TC3100ZZ", blockedCar: "BLOCKED1")),
+        Car(plate: "AC3101ZZ", status: .free),
+        Car(plate: "DD113ZZ", status: . parked_blocked, blockingRelationship: BlockingRelationship(blockerCar: "BLOCKER2", blockedCar: "DD113ZZ"))]
     var currentCar: Car?
     
     
     
     private let cameraManager = CameraManager()
-    
-    /*
-    func handleCameraPreviews() async {
-        print("entering handleCameraFunction")
-        var lastOCRRunTime: Date = .distantPast
-        
-        
-        for await image in cameraManager.previewStream {
-            await MainActor.run {
-                if let boundingBox = self.boundingBox {
-                    if let boxedImage = self.drawBoundingBoxOnCGImage(image: image, boundingBox: boundingBox) {
-                        self.currentFrame = boxedImage
-                        return
-                    }
-                }
-               currentFrame = image
-            }
-            
-            // YOLO section
-            if let image = currentFrame {
-                Task {
-                    do {
-                        let (confidence, rect) = try await YOLO.shared.runAsync(image: image)
-                        await MainActor.run {
-                            self.boundingBox = rect
-                            print(rect)
-                        }
-                    } catch {
-                        print("Error running YOLO: \(error)")
-                    }
-                }
-            }
-            /*
-            // OCR section
-            let currentTime = Date()
-            guard currentTime.timeIntervalSince(lastOCRRunTime) >= 5 else {
-                continue
-            }
-            lastOCRRunTime = currentTime
-            
-            
-            guard let image = currentFrame else {
-                continue
-            }
-            
-            
-            await withCheckedContinuation { continuation in
-                
-                guard let boundingBox = boundingBox else {
-                    continuation.resume()
-                    return
-                }
-                
-                guard let croppedImage = cropImage(image, to: boundingBox) else {
-                    continuation.resume()
-                    return
-                }
-                
-                OCRManager.shared.run(image: croppedImage) { [weak self] text, error in
-                    guard let self = self else { return }
-                    if let error = error {
-                        print("Error: \(error.localizedDescription)")
-                        continuation.resume()
-                        return
-                    }
-                    
-                    let cleanedText = text.replacingOccurrences(of: "-", with: "")
-                        .replacingOccurrences(of: " ", with: "")
-                    
-                    print(cleanedText)
-                    
-                    for text in cleanedText.split(separator: "\n") {
-                        let licensePlate = matchingPattern(from: String(text), with: licensePlatePattern)
-                        if let licensePlate = licensePlate {
-                            Task { @MainActor in
-                                self.recognizedText = licensePlate
-                                self.isCameraViewPresented = false
-                            }
-                            break
-                        }
-                    }
-                    
-                    continuation.resume()
-                }
-                
-            }
-             */
-             
-        }
-    }
-     */
     
     func handleCameraPreviews() async {
         print("Entering handleCameraPreviews")
@@ -244,17 +152,6 @@ class ViewModel {
         }
     }
 
-    /*
-    private func cropImage(_ image: CGImage, to boundingBox: CGRect) -> CGImage? {
-        let croppingRect = CGRect(
-            x: boundingBox.origin.x,
-            y: CGFloat(image.height) - boundingBox.origin.y - boundingBox.height, // Flip y-axis for Core Graphics
-            width: boundingBox.width,
-            height: boundingBox.height
-        )
-        return image.cropping(to: croppingRect)
-    }
-    */
     private func cropImage(_ image: CGImage, to boundingBox: CGRect) -> CGImage? {
         // Ensure the image's width and height are captured correctly
         let imageWidth = CGFloat(image.width)
@@ -337,6 +234,10 @@ class ViewModel {
         
         // Extract the new image
         return context.makeImage()
+    }
+    
+    func getCCBlockRel() -> BlockingRelationship? {
+        return currentCar?.blockingRelationship
     }
 
 }

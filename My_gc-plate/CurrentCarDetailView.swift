@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CurrentCarDetailView: View {
-    var car: Car
+    @State var car: Car
     @State var viewModel: ViewModel
     // Precompute the formatted time for use in the view
     var formattedReleaseTime: String {
@@ -23,11 +23,10 @@ struct CurrentCarDetailView: View {
             Section(header: Text("Car Details")) {
                 InfoRow(label: "Plate", value: car.plate)
                 InfoRow(label: "Status", value: car.status.rawValue)
-                InfoRow(label: "Park Status", value: car.parkStatus.rawValue)
             }
             
             // Blocked car Section
-            if car.parkStatus == .blocker {
+            if car.status == .parked_blocker {
                 let blocked = "debug_blocked"
                 Section(header: Text("Blocked car details")) {
                     InfoRow(label: "Blocked car's Plate", value: blocked)
@@ -38,9 +37,9 @@ struct CurrentCarDetailView: View {
             }
             
             // Blocker Section
-            if car.parkStatus == .blocked {
+            if car.status == .parked_blocked {
                 let blocker = "debug_blocker"
-                Section(header: Text("Blocker details")) {
+                Section(header: Text("Blocker car details and options")) {
                     InfoRow(label: "Blocker's Plate", value: blocker)
                     InfoRow(label: "Release Time", value: formattedReleaseTime)
                     
@@ -57,39 +56,23 @@ struct CurrentCarDetailView: View {
                     }
                     
                     Button(action: {
-                        // viewModel.requestImmediateRelease(from: blocker)
+                        if car.blockingRelationship != nil {
+                            car.blockingRelationship!.askedRelease.toggle()
+                            // notify blocker
+                        }
                     }) {
-                        Text("Request Immediate Release")
+                        Text(car.blockingRelationship?.askedRelease == true ? "Cancel Release Request" : "Request Immediate Release")
                             .frame(maxWidth: .infinity)
-                            // .padding()
-                            // .background(Color.red)
                             .foregroundColor(.red)
                             .cornerRadius(10)
                     }
+
                     
                     
                     
                 }
             }
-            
-            // Park/Unpark Button
-            Section {
-                Button(action: {
-                    if car.status == .traveling {
-                       // viewModel.parkCar()
-                    } else {
-                       // viewModel.unparkCar()
-                    }
-                }) {
-                    Text(car.status == .traveling ? "🅿️ Park Car" : "❌ 🅿️ Unpark Car")
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
-                }
-            }
-            .listRowBackground(Color(.systemGroupedBackground))
+        
         }
         .sheet(isPresented: $viewModel.isTimePickerPresented) {
             TimePickerView(viewModel: viewModel)
