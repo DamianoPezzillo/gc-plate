@@ -48,7 +48,7 @@ class ViewModel {
     
     var myCars: [Car]? = [
         Car(plate: "GC333ZZ", status: .free),
-        Car(plate: "TC3100ZZ", status: .parked_blocker, blockingRelationship: BlockingRelationship(blockerCar: "TC3100ZZ", blockedCar: "BLOCKED1")),
+        Car(plate: "TC3100ZZ", status: .parked_blocker, blockingRelationship: BlockingRelationship(blockerCar: "TC3100ZZ", blockedCar: "BLOCKED1", askedRelease: true)),
         Car(plate: "AC3101ZZ", status: .free),
         Car(plate: "DD113ZZ", status: . parked_blocked, blockingRelationship: BlockingRelationship(blockerCar: "BLOCKER2", blockedCar: "DD113ZZ"))]
     var currentCar: Car?
@@ -234,10 +234,6 @@ class ViewModel {
         
         // Extract the new image
         return context.makeImage()
-    }
-    
-    func getCCBlockRel() -> BlockingRelationship? {
-        return currentCar?.blockingRelationship
     }
 
 }

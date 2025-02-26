@@ -42,42 +42,11 @@ struct CurrentCarDetailView: View {
                 Section(header: Text("Blocker car details and options")) {
                     InfoRow(label: "Blocker's Plate", value: blocker)
                     InfoRow(label: "Release Time", value: formattedReleaseTime)
-                    
-                    Button(action: {
-                        viewModel.isTimePickerPresented = true
-                        // viewModel.informBlockerOfReleaseTime(blocker)
-                    }) {
-                        Text("Set Release Time")
-                            .frame(maxWidth: .infinity)
-                            // .padding()
-                            // .background(Color.orange)
-                            // .foregroundColor(.white)
-                            .cornerRadius(10)
-                    }
-                    
-                    Button(action: {
-                        if car.blockingRelationship != nil {
-                            car.blockingRelationship!.askedRelease.toggle()
-                            // notify blocker
-                        }
-                    }) {
-                        Text(car.blockingRelationship?.askedRelease == true ? "Cancel Release Request" : "Request Immediate Release")
-                            .frame(maxWidth: .infinity)
-                            .foregroundColor(.red)
-                            .cornerRadius(10)
-                    }
-
-                    
-                    
-                    
                 }
             }
         
         }
-        .sheet(isPresented: $viewModel.isTimePickerPresented) {
-            TimePickerView(viewModel: viewModel)
-                .presentationDetents([.fraction(0.43)])
-        }
+        
     }
 }
 
