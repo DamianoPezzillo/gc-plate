@@ -37,6 +37,7 @@ struct ContentView: View {
                     }
                     .sheet(isPresented: $viewModel.isCurrentCarViewPresented) {
                         CurrentCarDetailView(car: currentCar, viewModel: viewModel)
+                            .presentationDetents([.fraction(viewModel.currentCar?.status == .free ? 0.20 : 0.40)])
                         }
                     
                     // Notifica richiesta di rilascio
@@ -47,6 +48,9 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity)
                             .background(currentCar.status == .parked_blocked ? Color.green.opacity(0.2) : Color.orange.opacity(0.2))
                             .cornerRadius(10)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.center)
                     }
                     
                     // ✅ Notifica di successo dopo aver settato un release time
@@ -96,7 +100,7 @@ struct ContentView: View {
                         }
                         .sheet(isPresented: $viewModel.isTimePickerPresented) {
                             TimePickerView(viewModel: viewModel)
-                                .presentationDetents([.fraction(0.35)])
+                                .presentationDetents([.fraction(0.45)])
                         }
                         
                         // RequestRelease button section
@@ -186,7 +190,7 @@ struct ContentView: View {
     
     func formattedDate(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"  // Mostra solo ora e minuti
+        formatter.dateFormat = "HH:mm a"  // Mostra solo ora e minuti
         return formatter.string(from: date)
     }
     

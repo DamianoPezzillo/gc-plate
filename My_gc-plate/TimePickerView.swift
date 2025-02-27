@@ -14,6 +14,10 @@ struct TimePickerView: View {
     
     var body: some View {
         VStack {
+    
+            Text("")
+                .padding()
+            
             DatePicker("Select Time", selection: $selectedTime, displayedComponents: .hourAndMinute)
                 .datePickerStyle(WheelDatePickerStyle())
                 .labelsHidden() // Hide default label
@@ -21,17 +25,46 @@ struct TimePickerView: View {
             Button("Confirm") {
                 // Save selectedTime to car.unblockTime
                 setReleaseTime()
+                viewModel.isTimePickerPresented = false
                 // chiudere sheet e segnalare all'utente successo operazione
             }
-            .padding()
-            // .background(Color.blue)
-            // .foregroundColor(.white)
+            .frame(width: 250, height: 30)
+            .padding(10)
+            .font(.title3)
+            .background(Color.blue)
+            .foregroundColor(.white)
             .cornerRadius(10)
+            
+            Text("")
+                .padding()
         }
     }
     
     func setReleaseTime() {
-        // set expire time
+        /*
+         guard var car = viewModel.currentCar, var relationship = car.blockingRelationship else {
+         return
+         }
+         
+         relationship.releaseTime = selectedTime
+         car.blockingRelationship = relationship
+         viewModel.currentCar = car // Aggiorna la variabile in ViewModel per notificare il cambiamento
+         
+         viewModel.isTimePickerPresented = false // Chiudi il TimePicker
+         */
+        if let currentCar = viewModel.currentCar {
+            if let index = viewModel.myCars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                viewModel.myCars?[index].blockingRelationship?.releaseTime = selectedTime
+                
+                // ⚡️ Forziamo l'aggiornamento della UI creando una nuova istanza di currentCar
+                viewModel.currentCar = Car(
+                    plate: viewModel.myCars?[index].plate ?? "",
+                    status: viewModel.myCars?[index].status ?? .free,
+                    blockingRelationship: viewModel.myCars?[index].blockingRelationship
+                )
+                
+            }
+        }
     }
 }
 
