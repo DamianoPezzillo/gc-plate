@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7F2547122D70A23600DA43B8 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2547112D70A23600DA43B8 /* API.swift */; };
 		7F3E38B42D5F8011003B99DE /* TimePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3E38B32D5F8011003B99DE /* TimePickerView.swift */; };
 		7FBDD2AB2D5A0CFA008A5A49 /* SelectionOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */; };
 		7FBDD2AD2D5A1D96008A5A49 /* CurrentCarDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */; };
@@ -23,6 +24,7 @@
 		7FDE2A842D562DB0004416F2 /* NewGCUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDE2A832D562DB0004416F2 /* NewGCUITests.swift */; };
 		7FDE2A862D562DE4004416F2 /* NewGCUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDE2A852D562DE4004416F2 /* NewGCUITestsLaunchTests.swift */; };
 		7FDE2A882D562EEB004416F2 /* ALPR.mlmodel in Sources */ = {isa = PBXBuildFile; fileRef = 7FDE2A872D562EEB004416F2 /* ALPR.mlmodel */; };
+		D1D4DB512872DBDF2A7B31B8 /* Pods_My_gc_plate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4A7BA84CD2A4DD0A1AC7F11B /* Pods_My_gc_plate.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +45,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		4A7BA84CD2A4DD0A1AC7F11B /* Pods_My_gc_plate.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_My_gc_plate.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		73B251BBE9963D37AFFC5B38 /* Pods-My_gc-plate.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-My_gc-plate.debug.xcconfig"; path = "Target Support Files/Pods-My_gc-plate/Pods-My_gc-plate.debug.xcconfig"; sourceTree = "<group>"; };
+		7F2547112D70A23600DA43B8 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
 		7F3E38B32D5F8011003B99DE /* TimePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimePickerView.swift; sourceTree = "<group>"; };
 		7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionOptionsView.swift; sourceTree = "<group>"; };
 		7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentCarDetailView.swift; sourceTree = "<group>"; };
@@ -62,6 +67,7 @@
 		7FDE2A832D562DB0004416F2 /* NewGCUITests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NewGCUITests.swift; sourceTree = "<group>"; };
 		7FDE2A852D562DE4004416F2 /* NewGCUITestsLaunchTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NewGCUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		7FDE2A872D562EEB004416F2 /* ALPR.mlmodel */ = {isa = PBXFileReference; lastKnownFileType = file.mlmodel; path = ALPR.mlmodel; sourceTree = "<group>"; };
+		8A25B9840E56FF0C37783BC9 /* Pods-My_gc-plate.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-My_gc-plate.release.xcconfig"; path = "Target Support Files/Pods-My_gc-plate/Pods-My_gc-plate.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -69,6 +75,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D1D4DB512872DBDF2A7B31B8 /* Pods_My_gc_plate.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -89,6 +96,23 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		523C4E53E4374A63B6DA1DE4 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				73B251BBE9963D37AFFC5B38 /* Pods-My_gc-plate.debug.xcconfig */,
+				8A25B9840E56FF0C37783BC9 /* Pods-My_gc-plate.release.xcconfig */,
+			);
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		7DC57452C3A5C4369ADC85B2 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				4A7BA84CD2A4DD0A1AC7F11B /* Pods_My_gc_plate.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		7FDE2A3D2D562A87004416F2 = {
 			isa = PBXGroup;
 			children = (
@@ -96,6 +120,8 @@
 				7FDE2A592D562A8A004416F2 /* My_gc-plateTests */,
 				7FDE2A632D562A8A004416F2 /* My_gc-plateUITests */,
 				7FDE2A472D562A88004416F2 /* Products */,
+				523C4E53E4374A63B6DA1DE4 /* Pods */,
+				7DC57452C3A5C4369ADC85B2 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -120,6 +146,7 @@
 				7FDE2A7D2D562D07004416F2 /* CameraManager.swift */,
 				7FDE2A7B2D562CF0004416F2 /* NewGCApp.swift */,
 				7FDE2A792D562CE1004416F2 /* OCR.swift */,
+				7F2547112D70A23600DA43B8 /* API.swift */,
 				7FDE2A772D562CD5004416F2 /* ViewModel.swift */,
 				7FDE2A752D562CC4004416F2 /* YOLO.swift */,
 				7FDE2A732D562C9E004416F2 /* ContentView.swift */,
@@ -161,9 +188,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7FDE2A6A2D562A8A004416F2 /* Build configuration list for PBXNativeTarget "My_gc-plate" */;
 			buildPhases = (
+				8FA405376E98750EEA9BBF63 /* [CP] Check Pods Manifest.lock */,
 				7FDE2A422D562A88004416F2 /* Sources */,
 				7FDE2A432D562A88004416F2 /* Frameworks */,
 				7FDE2A442D562A88004416F2 /* Resources */,
+				6C755E5A999DA1F3A696DE85 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -282,6 +311,48 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		6C755E5A999DA1F3A696DE85 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-My_gc-plate/Pods-My_gc-plate-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-My_gc-plate/Pods-My_gc-plate-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-My_gc-plate/Pods-My_gc-plate-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		8FA405376E98750EEA9BBF63 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-My_gc-plate-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		7FDE2A422D562A88004416F2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -297,6 +368,7 @@
 				7FBDD2AD2D5A1D96008A5A49 /* CurrentCarDetailView.swift in Sources */,
 				7FBDD2AB2D5A0CFA008A5A49 /* SelectionOptionsView.swift in Sources */,
 				7FDE2A7E2D562D07004416F2 /* CameraManager.swift in Sources */,
+				7F2547122D70A23600DA43B8 /* API.swift in Sources */,
 				7FDE2A742D562C9E004416F2 /* ContentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -455,6 +527,7 @@
 		};
 		7FDE2A6B2D562A8A004416F2 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 73B251BBE9963D37AFFC5B38 /* Pods-My_gc-plate.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -464,6 +537,7 @@
 				DEVELOPMENT_ASSET_PATHS = "\"My_gc-plate/Preview Content\"";
 				DEVELOPMENT_TEAM = GHCZ2C2CA9;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "To capture and process vehicle license plates, we need access to your device's camera. Please grant permission to allow the app to use the camera for scanning license plates.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -487,6 +561,7 @@
 		};
 		7FDE2A6C2D562A8A004416F2 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8A25B9840E56FF0C37783BC9 /* Pods-My_gc-plate.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -496,6 +571,7 @@
 				DEVELOPMENT_ASSET_PATHS = "\"My_gc-plate/Preview Content\"";
 				DEVELOPMENT_TEAM = GHCZ2C2CA9;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "To capture and process vehicle license plates, we need access to your device's camera. Please grant permission to allow the app to use the camera for scanning license plates.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

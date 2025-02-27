@@ -1,0 +1,6 @@
+framework module Pods_My_gc_plate {
+  umbrella header "Pods-My_gc-plate-umbrella.h"
+
+  export *
+  module * { export * }
+}

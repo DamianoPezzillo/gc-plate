@@ -10,7 +10,7 @@ import CoreImage
 import CoreGraphics
 import UIKit
 
-struct Car: Identifiable {
+struct Car: Identifiable, Decodable {
     var id: String { plate } // Usa plate come identificatore univoco
     let plate: String
     var status: CarStatus = .free
@@ -18,18 +18,27 @@ struct Car: Identifiable {
     // var owner (device id)
 }
 
-enum CarStatus: String {
+enum CarStatus: String, Decodable {
     case parked_blocker = "Blocking a car"
     case parked_blocked = "Blocked by a car"
     case free = "Free"
 }
 
-struct BlockingRelationship {
-    let id = UUID()
+struct BlockingRelationship: Decodable {
+    let id: UUID
     let blockerCar: String // Plate string
     let blockedCar: String // Plate string
     var askedRelease: Bool = false
     var releaseTime: Date?
+    
+    // Inizializzatore personalizzato che imposta l'id come UUID()
+    init(blockerCar: String, blockedCar: String, askedRelease: Bool = false, releaseTime: Date? = nil) {
+        self.id = UUID() // Imposta id come UUID nuovo ogni volta
+        self.blockerCar = blockerCar
+        self.blockedCar = blockedCar
+        self.askedRelease = askedRelease
+        self.releaseTime = releaseTime
+    }
 }
 
 @Observable
