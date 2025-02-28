@@ -240,6 +240,9 @@ components:
       description: "Details of a blocking relationship"
       type: object
       properties:
+        id:
+          type: string
+          description: "id of the relationship"
         blockerCar:
           $ref: "#/components/schemas/PlateString"
         blockedCar:
