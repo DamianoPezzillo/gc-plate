@@ -90,7 +90,15 @@ paths:
         '500':
           description: Internal server error
 
-  /blockingRelationships:
+  /myCars/{plate}/blockingRelationship:
+  
+    parameters: 
+        - name: plate
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/PlateString'
+  
     post:
       summary: Register a blocking relationship between two cars
       requestBody:
@@ -101,77 +109,89 @@ paths:
               description: "Data scanned from the camera containing the blocker and blocked car plates"
               type: object
               properties:
-                blockingCar:
+                otherCar:
                   $ref: "#/components/schemas/PlateString"
-                blockedCar:
-                  $ref: "#/components/schemas/PlateString"
+                myRole:
+                  type: string
+                  enum: ["blocker", "blocked"]
+                  description: Defines whether the car in the path is blocking or blocked
       responses:
         '201':
           description: Blocking relationship created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockingRelationship"
+        '400':
+          description: Car already involved in a blocking relationship
         '500':
           description: Internal server error
 
     get:
-      summary: Get all active blocking relationships
+      summary: Get the blocking relationship for a car
       responses:
         '200':
-          description: List of blocking relationships
+          description: Returns blocking relationship details
           content:
             application/json:
               schema:
-                description: "Array of objects representing active blocking relationships"
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      description: Unique ID of the blocking relationship
-                    blockingCar:
-                      $ref: "#/components/schemas/PlateString"
-                    blockedCar:
-                      $ref: "#/components/schemas/PlateString"
+                $ref: "#/components/schemas/BlockingRelationship"
+        '404':
+          description: No active blocking relationship
+        '500':
+          description: Internal server error
+          
+    delete:
+      summary: Remove a blocking relationship
+      responses:
+        '200':
+          description: Blocking relationship removed successfully
+        '404':
+          description: No active blocking relationship
         '500':
           description: Internal server error
 
-  /blockingRelationships/{id}:
-    delete:
-      summary: Resolve a blocking relationship
-      parameters:
-        - name: id
+  /myCars/{plate}/blockingRelationship/askedRelease:
+  
+    parameters: 
+        - name: plate
           in: path
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/PlateString'
+  
+    put:
+      summary: Set the askedRelease flag for a blocking relationship
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                askedRelease:
+                  type: boolean
+                  description: Indicates whether a release has been requested
       responses:
         '200':
-          description: Blocking relationship resolved
+          description: AskedRelease flag updated successfully
+        '404':
+          description: No active blocking relationship
         '500':
           description: Internal server error
 
-  /releaseRequests:
-    post:
-      summary: Request immediate release from a blocking situation
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                blockingCar:
-                  $ref: "#/components/schemas/PlateString"
-                blockedCar:
-                  $ref: "#/components/schemas/PlateString"
-      responses:
-        '201':
-          description: Release request sent successfully
-        '500':
-          description: Internal server error
 
-  /releaseTime:
+  /myCars/{plate}/blockingRelationship/releaseTime:
+  
+    parameters: 
+        - name: plate
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/PlateString'
+  
     put:
-      summary: Set or update a planned release time for a blocked car
+      summary: Set or update the releaseTime for a blocking relationship
       requestBody:
         required: true
         content:
@@ -179,17 +199,18 @@ paths:
             schema:
               type: object
               properties:
-                blockedCar:
-                  $ref: "#/components/schemas/PlateString"
                 releaseTime:
                   type: string
                   format: time
-                  description: "Planned release time (HH:MM format)"
+                  description: Planned release time (HH:MM format)
       responses:
         '200':
           description: Release time updated successfully
+        '404':
+          description: No active blocking relationship
         '500':
           description: Internal server error
+
 
 components:
   schemas:
@@ -207,7 +228,7 @@ components:
       title: CarStatus
       description: "Indicates the current status of the car, including blocking conditions"
       type: string
-      enum: ["parked_blocked", "parked_blocker"]
+      enum: ["parked_blocked", "parked_blocker", "free"]
       example: "parked_blocked"
 
     PlateString:
@@ -216,3 +237,19 @@ components:
       type: string
       pattern: "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
       example: "GC333ZZ"
+      
+    BlockingRelationship:
+      title: BlockingRelationship
+      description: "Details of a blocking relationship"
+      type: object
+      properties:
+        blockerCar:
+          $ref: "#/components/schemas/PlateString"
+        blockedCar:
+          $ref: "#/components/schemas/PlateString"
+        askedRelease:
+          type: boolean
+        releaseTime:
+          type: string
+          format: time
+          description: "Planned release time (HH:MM format)"

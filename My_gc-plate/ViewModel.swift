@@ -25,7 +25,7 @@ enum CarStatus: String, Decodable {
 }
 
 struct BlockingRelationship: Decodable {
-    let id: UUID
+    let id: String
     let blockerCar: String // Plate string
     let blockedCar: String // Plate string
     var askedRelease: Bool = false
@@ -33,7 +33,7 @@ struct BlockingRelationship: Decodable {
     
     // Inizializzatore personalizzato che imposta l'id come UUID()
     init(blockerCar: String, blockedCar: String, askedRelease: Bool = false, releaseTime: Date? = nil) {
-        self.id = UUID() // Imposta id come UUID nuovo ogni volta
+        self.id = UUID().uuidString // Imposta id come UUID nuovo ogni volta
         self.blockerCar = blockerCar
         self.blockedCar = blockedCar
         self.askedRelease = askedRelease

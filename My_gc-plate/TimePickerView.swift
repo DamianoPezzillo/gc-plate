@@ -41,17 +41,7 @@ struct TimePickerView: View {
     }
     
     func setReleaseTime() {
-        /*
-         guard var car = viewModel.currentCar, var relationship = car.blockingRelationship else {
-         return
-         }
-         
-         relationship.releaseTime = selectedTime
-         car.blockingRelationship = relationship
-         viewModel.currentCar = car // Aggiorna la variabile in ViewModel per notificare il cambiamento
-         
-         viewModel.isTimePickerPresented = false // Chiudi il TimePicker
-         */
+        
         if let currentCar = viewModel.currentCar {
             if let index = viewModel.myCars?.firstIndex(where: { $0.plate == currentCar.plate }) {
                 viewModel.myCars?[index].blockingRelationship?.releaseTime = selectedTime
