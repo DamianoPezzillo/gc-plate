@@ -12,7 +12,6 @@ class API {
     static let shared = API()
     let baseURL = "" // to be determined
     
-    // user cars getter
     func getMyCars(completion: @escaping (Result<[Car], Error>) -> Void) {
         let url = "\(baseURL)/myCars/"
         
@@ -28,7 +27,7 @@ class API {
                 }
             }
     }
-    
+ 
     func registerCar(plate: String, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/myCars/\(plate)"
         
@@ -147,6 +146,8 @@ class API {
                 switch response.response?.statusCode {
                 case 200:
                     completion(.success("Blocking relationship resolved"))
+                case 404:
+                    completion(.failure(NSError(domain: "", code: 404, userInfo: [NSLocalizedDescriptionKey: "This blocking relationship doesn't exist"])))
                 case 500:
                     completion(.failure(NSError(domain: "", code: 500, userInfo: [NSLocalizedDescriptionKey: "Internal server error"])))
                 default:
@@ -155,19 +156,22 @@ class API {
             }
     }
 
-    func requestRelease(blockingCar: String, blockedCar: String, completion: @escaping (Result<String, Error>) -> Void) {
-        let url = "\(baseURL)/releaseRequests"
+    func requestRelease(id: String, askedRelease: Bool, completion: @escaping (Result<String, Error>) -> Void) {
+        let url = "\(baseURL)/blockingRelationships/\(id)/askedRelease"
         let parameters: [String: Any] = [
-            "blockingCar": blockingCar,
-            "blockedCar": blockedCar
+            "askedRelease" : askedRelease
         ]
         
-        AF.request(url, method: .post, parameters: parameters, encoding: JSONEncoding.default)
+        AF.request(url, method: .put, parameters: parameters, encoding: JSONEncoding.default)  // Cambiato POST in PUT
             .validate()
             .response { response in
                 switch response.response?.statusCode {
-                case 201:
+                case 200:
                     completion(.success("Release request sent successfully"))
+                case 400:
+                    completion(.failure(NSError(domain: "", code: 400, userInfo: [NSLocalizedDescriptionKey: "Invalid request, check data"])))
+                case 404:
+                    completion(.failure(NSError(domain: "", code: 404, userInfo: [NSLocalizedDescriptionKey: "Blocking relationship not found"])))
                 case 500:
                     completion(.failure(NSError(domain: "", code: 500, userInfo: [NSLocalizedDescriptionKey: "Internal server error"])))
                 default:
@@ -176,10 +180,9 @@ class API {
             }
     }
 
-    func setReleaseTime(blockedCar: String, releaseTime: String, completion: @escaping (Result<String, Error>) -> Void) {
-        let url = "\(baseURL)/releaseTime"
+    func setReleaseTime(id: String, releaseTime: String, completion: @escaping (Result<String, Error>) -> Void) {
+        let url = "\(baseURL)/blockingRelationships/\(id)/releaseTime"
         let parameters: [String: Any] = [
-            "blockedCar": blockedCar,
             "releaseTime": releaseTime
         ]
         
@@ -189,6 +192,8 @@ class API {
                 switch response.response?.statusCode {
                 case 200:
                     completion(.success("Release time updated successfully"))
+                case 404:
+                    completion(.failure(NSError(domain: "", code: 404, userInfo: [NSLocalizedDescriptionKey: "This blocking relationship doesn't exist"])))
                 case 500:
                     completion(.failure(NSError(domain: "", code: 500, userInfo: [NSLocalizedDescriptionKey: "Internal server error"])))
                 default:

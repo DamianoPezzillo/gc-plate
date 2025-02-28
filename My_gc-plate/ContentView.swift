@@ -59,7 +59,7 @@ struct ContentView: View {
                             Text("✅ Release Time Set!")
                                 .bold()
                                 .foregroundColor(.green)
-                            Text("The car will be released by: \(formattedDate(releaseTime))")
+                            Text("The car will be released by: \(viewModel.formattedDate(releaseTime))")
                                 .font(.subheadline)
                                 .foregroundColor(.gray)
                         }
@@ -73,7 +73,7 @@ struct ContentView: View {
                     if currentCar.status == .parked_blocker {
                         // Unpark button section
                         Button(action: {
-                          // unpark action
+                            viewModel.unparkCar()
                         }) {
                             Text("Unpark car")
                                 .padding()
@@ -106,16 +106,7 @@ struct ContentView: View {
                         // RequestRelease button section
                         Button(action: {
                                         // Cambia stato della richiesta di rilascio
-                                        if let index = viewModel.myCars?.firstIndex(where: { $0.plate == currentCar.plate }) {
-                                            viewModel.myCars?[index].blockingRelationship?.askedRelease.toggle()
-                                            
-                                            // ⚡️ Forziamo l'aggiornamento della UI creando una nuova istanza di currentCar
-                                                    viewModel.currentCar = Car(
-                                                        plate: viewModel.myCars?[index].plate ?? "",
-                                                        status: viewModel.myCars?[index].status ?? .free,
-                                                        blockingRelationship: viewModel.myCars?[index].blockingRelationship
-                                                    )
-                                        }
+                                        viewModel.requestRelease()
                                     }) {
                                         Text(currentCar.blockingRelationship?.askedRelease == true ? "Cancel Release Request" : "Request Immediate Release")
                                             .padding()
@@ -188,11 +179,7 @@ struct ContentView: View {
 
     }
     
-    func formattedDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm a"  // Mostra solo ora e minuti
-        return formatter.string(from: date)
-    }
+    
     
 }
 

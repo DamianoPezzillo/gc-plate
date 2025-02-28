@@ -14,36 +14,30 @@ struct TimePickerView: View {
     
     var body: some View {
         VStack {
-    
-            Text("")
-                .padding()
-            
             DatePicker("Select Time", selection: $selectedTime, displayedComponents: .hourAndMinute)
                 .datePickerStyle(WheelDatePickerStyle())
-                .labelsHidden() // Hide default label
+                .labelsHidden() // Nasconde l'etichetta predefinita
             
             Button("Confirm") {
-                // Save selectedTime to car.unblockTime
                 setReleaseTime()
                 viewModel.isTimePickerPresented = false
-                // chiudere sheet e segnalare all'utente successo operazione
             }
-            .frame(width: 250, height: 30)
+            .frame(maxWidth: 115, minHeight: 35) // Imposta una larghezza massima
             .padding(10)
             .font(.title3)
             .background(Color.blue)
             .foregroundColor(.white)
             .cornerRadius(10)
-            
-            Text("")
-                .padding()
         }
+
     }
     
     func setReleaseTime() {
         
         if let currentCar = viewModel.currentCar {
             if let index = viewModel.myCars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                viewModel.setReleaseTime(releaseTime: selectedTime)
+                /*
                 viewModel.myCars?[index].blockingRelationship?.releaseTime = selectedTime
                 
                 // ⚡️ Forziamo l'aggiornamento della UI creando una nuova istanza di currentCar
@@ -52,6 +46,7 @@ struct TimePickerView: View {
                     status: viewModel.myCars?[index].status ?? .free,
                     blockingRelationship: viewModel.myCars?[index].blockingRelationship
                 )
+                 */
                 
             }
         }

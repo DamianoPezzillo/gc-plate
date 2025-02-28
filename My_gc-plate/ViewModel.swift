@@ -44,6 +44,8 @@ struct BlockingRelationship: Decodable {
 @Observable
 class ViewModel {
     
+    var api: API = API.shared
+    
     var currentFrame: CGImage?
     var boundingBox: CGRect?
     
@@ -102,7 +104,7 @@ class ViewModel {
             }
             
             
-
+            
             let currentTime = Date()
             guard currentTime.timeIntervalSince(lastOCRRunTime) >= 5 else { continue }
             lastOCRRunTime = currentTime
@@ -135,7 +137,7 @@ class ViewModel {
                     
                     let cleanedText = text.replacingOccurrences(of: "-", with: "")
                         .replacingOccurrences(of: " ", with: "")
-                        .replacingOccurrences(of: "•", with: "") 
+                        .replacingOccurrences(of: "•", with: "")
                     
                     print("Recognized Text: \(cleanedText)")
                     
@@ -160,7 +162,7 @@ class ViewModel {
             }
         }
     }
-
+    
     private func cropImage(_ image: CGImage, to boundingBox: CGRect) -> CGImage? {
         // Ensure the image's width and height are captured correctly
         let imageWidth = CGFloat(image.width)
@@ -182,11 +184,11 @@ class ViewModel {
         
         // Debugging: Print the final cropping rect
         print("Final Cropping Rect: \(croppedRect)")
-            
+        
         // Perform the cropping operation
         return image.cropping(to: croppedRect)
     }
-
+    
     
     private func matchingPattern(from text: String, with pattern: String) -> String? {
         let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
@@ -221,13 +223,13 @@ class ViewModel {
         // Create a graphics context
         guard let colorSpace = image.colorSpace,
               let context = CGContext(
-                  data: nil,
-                  width: image.width,
-                  height: image.height,
-                  bitsPerComponent: image.bitsPerComponent,
-                  bytesPerRow: image.bytesPerRow,
-                  space: colorSpace,
-                  bitmapInfo: image.bitmapInfo.rawValue
+                data: nil,
+                width: image.width,
+                height: image.height,
+                bitsPerComponent: image.bitsPerComponent,
+                bytesPerRow: image.bytesPerRow,
+                space: colorSpace,
+                bitmapInfo: image.bitmapInfo.rawValue
               ) else {
             return nil
         }
@@ -244,5 +246,107 @@ class ViewModel {
         // Extract the new image
         return context.makeImage()
     }
+    
+    func unparkCar() {
+        // Verifica che la macchina abbia una relazione di blocco attiva
+        guard let currentCar = currentCar, let blockingRelationship = currentCar.blockingRelationship else {
+            print("No blocking relationship found for this car.")
+            return
+        }
+        
+        // Chiamata all'API per risolvere la relazione di blocco
+        api.resolveBlockingRelationship(id: blockingRelationship.id) { result in
+            switch result {
+            case .success(let message):
+                // Se l'API ha risolto la relazione, aggiorna lo stato del car
+                print(message)
+                // Resetta la relazione di blocco
+                self.currentCar?.blockingRelationship = nil
+                self.currentCar?.status = .free
+                // Eventualmente invia una notifica ad un altro utente o aggiornamenti
+                // self.notifyOtherUser() // (Questa funzione va definita se necessaria)
+            case .failure(let error):
+                // Gestisci eventuali errori
+                print("Failed to unpark the car: \(error.localizedDescription)")
+            }
+        }
+        
+    }
+    
+    func formattedDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm a"  // Mostra solo ora e minuti
+        return formatter.string(from: date)
+    }
+    
+    func setReleaseTime(releaseTime: Date) {
+        // Verifica che la macchina abbia una relazione di blocco attiva
+        guard let currentCar = currentCar, let blockingRelationship = currentCar.blockingRelationship else {
+            print("No blocking relationship found for this car.")
+            return
+        }
+        
+        // Chiamata all'API per risolvere settare release time
+        api.setReleaseTime(id: blockingRelationship.id, releaseTime: formattedDate(releaseTime)) { result in
+            switch result {
+            case .success(let message):
+                // Se l'API ha settato il releaseTime, aggiorna lo stato dela relation
+                print(message)
+                if let index = self.myCars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                
+                    self.myCars?[index].blockingRelationship?.releaseTime = releaseTime
+                    
+                    // ⚡️ Forziamo l'aggiornamento della UI creando una nuova istanza di currentCar
+                    self.currentCar = Car(
+                        plate: self.myCars?[index].plate ?? "",
+                        status: self.myCars?[index].status ?? .free,
+                        blockingRelationship: self.myCars?[index].blockingRelationship
+                    )
+                    
+                }
+                // self.notifyOtherUser() // (Questa funzione va definita se necessaria)
+            case .failure(let error):
+                // Gestisci eventuali errori
+                print("Failed to set releaseTime: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    func requestRelease() {
+        // Verifica che la macchina abbia una relazione di blocco attiva
+        guard let currentCar = currentCar, let blockingRelationship = currentCar.blockingRelationship else {
+            print("No blocking relationship found for this car.")
+            return
+        }
+        let askedRelease = !blockingRelationship.askedRelease
+        // Chiamata all'API per inviare la richiesta di rilascio
+        api.requestRelease(id: blockingRelationship.id, askedRelease: askedRelease) { result in
+            switch result {
+            case .success(let message):
+                // Se la richiesta è andata a buon fine, aggiorna lo stato della relazione
+                print(message)
+                
+                if let index = self.myCars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                    // Aggiorna la proprietà della richiesta di rilascio
+                    self.myCars?[index].blockingRelationship?.askedRelease = blockingRelationship.askedRelease
+                    
+                    // Forziamo l'aggiornamento della UI
+                    self.currentCar = Car(
+                        plate: self.myCars?[index].plate ?? "",
+                        status: self.myCars?[index].status ?? .free,
+                        blockingRelationship: self.myCars?[index].blockingRelationship
+                    )
+                    
+                    // Notifica l'utente (opzionale, aggiungi se serve)
+                    // self.notifyOtherUser()
+                }
+            case .failure(let error):
+                // Gestisci l'errore nel caso in cui la richiesta non vada a buon fine
+                print("Failed to request release: \(error.localizedDescription)")
+                // Puoi aggiungere qui una notifica di errore per l'utente, se necessario
+            }
+        }
+    }
 
+    
 }
