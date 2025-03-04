@@ -12,80 +12,78 @@ struct SelectionOptionsView: View {
     
     @Binding var isPresented: Bool
     @Binding var recognizedText: String
+    @Binding var viewModel: ViewModel
     
+    @State private var showError = false
+    @State private var errorMessage = ""
+
     var body: some View {
         VStack(spacing: 20) {
-            // recognized plate
             Text(recognizedText)
                 .font(.largeTitle)
                 .bold()
                 .padding()
             
-            
-            // register car button
             Button(action: {
-                            registerCar()
-                        }) {
-                            Text("✅ This is my car")
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.green)
-                                .foregroundColor(.white)
-                                .cornerRadius(10)
-                        }
-            
-            // this car blocks mine button
-            Button(action: {
-                            reportBlockingCar()
-                        }) {
-                            Text("🚧 Mark this car as blocker")
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.orange)
-                                .foregroundColor(.white)
-                                .cornerRadius(10)
-                        }
-            
-            // I am blocking this car
-            Button(action: {
-                            reportBlockingCar()
-                        }) {
-                            Text("🚧 Mark my car as blocker")
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.red)
-                                .foregroundColor(.white)
-                                .cornerRadius(10)
-                        }
-            
-            
-            // Close Button
-                        Button(action: {
-                            isPresented = false
-                        }) {
-                            Text("Cancel")
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .cornerRadius(10)
-                        }
-                    }
+                viewModel.registerCar(plate: recognizedText)
+            }) {
+                Text("✅ This is my car")
+                    .frame(maxWidth: .infinity)
                     .padding()
-        
+                    .background(Color.green)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+            }
+            
+            Button(action: {
+                guard let myCarPlate = viewModel.currentCar?.plate else {
+                    errorMessage = "Error: No current car selected."
+                    showError = true
+                    return
+                }
+                viewModel.reportBlockingCar(blocker: recognizedText, blocked: myCarPlate, isMyCarBlocked: true)
+            }) {
+                Text("🚧 Mark this car as blocker")
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.orange)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+            }
+            
+            Button(action: {
+                guard let myCarPlate = viewModel.currentCar?.plate else {
+                    errorMessage = "Error: No current car selected."
+                    showError = true
+                    return
+                }
+                viewModel.reportBlockingCar(blocker: myCarPlate, blocked: recognizedText, isMyCarBlocked: false)
+            }) {
+                Text("🚧 Mark my car as blocker")
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.red)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+            }
+            
+            Button(action: {
+                isPresented = false
+            }) {
+                Text("Cancel")
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .cornerRadius(10)
+            }
+        }
+        .padding()
+        .alert("Error", isPresented: $showError) {
+            Button("OK") {
+                isPresented = false // Chiude l'intera view
+            }
+        } message: {
+            Text(errorMessage)
+        }
     }
     
-    // Button actions
-    func registerCar() {
-        print("Car registered as mine: \(recognizedText)")
-        // Save to user profile or database
-    }
-    
-    func reportBlockingCar() {
-        print("Car reported as blocking: \(recognizedText)")
-        // Trigger notification or chat with owner
-    }
-    
-    func registerParkedCar() {
-        print("Car registered as parked: \(recognizedText)")
-        // Save to history or database
-    }
 }

@@ -139,7 +139,7 @@ struct ContentView: View {
                             }
                             Spacer()
                             Button(action: {
-                                // remove car from myCars array
+                                viewModel.deleteCar(car: car)
                                         }) {
                                             Image(systemName: "trash")
                                                 .foregroundColor(.red)
@@ -172,7 +172,7 @@ struct ContentView: View {
                 CameraView(isPresented: $viewModel.isCameraViewPresented, recognizedText: $viewModel.recognizedText, image: $viewModel.currentFrame)
             }
             .sheet(isPresented: $viewModel.isSelectionViewPresented) {
-                SelectionOptionsView(isPresented: $viewModel.isSelectionViewPresented, recognizedText: $viewModel.recognizedText)
+                SelectionOptionsView(isPresented: $viewModel.isSelectionViewPresented, recognizedText: $viewModel.recognizedText, viewModel: $viewModel)
             }
         }
         .padding()

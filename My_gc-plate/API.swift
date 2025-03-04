@@ -101,7 +101,7 @@ class API {
             }
     }
 
-    func createBlockingRelationship(blockingCar: String, blockedCar: String, completion: @escaping (Result<String, Error>) -> Void) {
+    func createBlockingRelationship(blockingCar: String, blockedCar: String, completion: @escaping (Result<BlockingRelationship, Error>) -> Void) {
         let url = "\(baseURL)/blockingRelationships"
         let parameters: [String: Any] = [
             "blockingCar": blockingCar,
@@ -110,15 +110,16 @@ class API {
         
         AF.request(url, method: .post, parameters: parameters, encoding: JSONEncoding.default)
             .validate()
-            .response { response in
-                switch response.response?.statusCode {
-                case 201:
-                    completion(.success("Blocking relationship created successfully"))
-                case 500:
-                    completion(.failure(NSError(domain: "", code: 500, userInfo: [NSLocalizedDescriptionKey: "Internal server error"])))
-                default:
-                    completion(.failure(NSError(domain: "", code: response.response?.statusCode ?? 0, userInfo: [NSLocalizedDescriptionKey: "Unexpected error"])))
-                }
+            .responseDecodable(of: BlockingRelationship.self) { response in
+                switch response.result {
+                    case .success(let blockingRelationship):
+                        // Ritorna la BlockingRelationship creata
+                        completion(.success(blockingRelationship))
+                        
+                    case .failure(let error):
+                        // Gestisce gli errori
+                        completion(.failure(error))
+                    }
             }
     }
 

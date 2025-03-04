@@ -51,7 +51,7 @@ class ViewModel {
     
     var recognizedText: String = ""
     var isCameraViewPresented = false
-    var isSelectionViewPresented = false
+    var isSelectionViewPresented = true
     var isCurrentCarViewPresented = false
     var isTimePickerPresented = false
     
@@ -347,6 +347,110 @@ class ViewModel {
             }
         }
     }
+    
+    func deleteCar(car: Car) {
+        // Verifica che la macchina sia tra le auto di proprietà dell'utente
+        guard let index = myCars?.firstIndex(where: { $0.plate == car.plate }) else {
+            print("Car not found in myCars list.")
+            return
+        }
+        
+        // Chiamata all'API per cancellare l'auto dalla lista myCars
+        api.removeCar(plate: car.plate) { result in
+            switch result {
+            case .success(let message):
+                // Se l'API ha cancellato l'auto, rimuovila dalla lista myCars
+                print(message)
+                self.myCars?.remove(at: index)
+                
+                // Se l'auto eliminata era la currentCar, resetta currentCar a nil
+                if self.currentCar?.plate == car.plate {
+                    self.currentCar = nil
+                }
+                
+                // Eventualmente invia una notifica ad un altro utente o aggiornamenti
+                // self.notifyOtherUser() // (Questa funzione va definita se necessaria)
+                
+            case .failure(let error):
+                // Gestisci eventuali errori
+                print("Failed to delete car: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    func registerCar(plate: String) {
+        // Controlla che l'auto non sia già presente nella lista
+        if myCars?.contains(where: { $0.plate == plate }) == true {
+            print("Car is already registered in myCars.")
+            return
+        }
+        
+        // controllo che non sia già di proprietà di un altro utente
+        // TO DO
+        
+        // Chiamata all'API per registrare l'auto
+        api.registerCar(plate: plate) { result in
+            switch result {
+            case .success(let message):
+                // Se l'API ha registrato l'auto con successo, aggiorna lo stato dell'app
+                print(message)
+                
+                let newCar = Car(plate: plate, status: .free, blockingRelationship: nil)
+                self.myCars?.append(newCar)
+                
+                // Se non c'è nessuna currentCar selezionata, imposta la nuova macchina come currentCar
+                if self.currentCar == nil {
+                    self.currentCar = newCar
+                }
+                
+            case .failure(let error):
+                // Gestione degli errori
+                print("Failed to register car: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    func reportBlockingCar(blocker: String, blocked: String, isMyCarBlocked: Bool) {
+        
+        // Controllo che entrambe la auto non siano già coinvolte in altre blocking relationship
+        // TO DO
+        
+        // Chiamata alla funzione API per creare una blocking relationship
+        api.createBlockingRelationship(blockingCar: blocker, blockedCar: blocked) { result in
+            switch result {
+            case .success(let blockingRelationship):
+                print("Blocking relationship created successfully: \(blockingRelationship)")
+                
+                // Trova l'auto dell'utente coinvolta nella relazione
+                if isMyCarBlocked {
+                    // Se la mia auto è bloccata, aggiorna la blockingRelationship nell'auto bloccata
+                    if let index = self.myCars?.firstIndex(where: { $0.plate == blocked }) {
+                        self.myCars?[index].blockingRelationship = blockingRelationship
+                    }
+                    // notify users
+                    // TO DO
+                } else {
+                    // Se la mia auto è il bloccatore, aggiorna la blockingRelationship nell'auto bloccante
+                    if let index = self.myCars?.firstIndex(where: { $0.plate == blocker }) {
+                        self.myCars?[index].blockingRelationship = blockingRelationship
+                    }
+                    // notify users
+                    // TO DO
+                }
+                
+                // Notifica che la relazione di blocco è stata creata con successo
+                // self.notifyOtherUser() // Puoi aggiungere una notifica qui, se necessaria.
+                
+            case .failure(let error):
+                print("Failed to create blocking relationship: \(error.localizedDescription)")
+                // Gestisci eventuali errori, puoi mostrarli all'utente se necessario.
+                // self.showErrorAlert(error.localizedDescription) // Funzione di gestione errore
+            }
+        }
+    }
+
+
+
 
     
 }

@@ -19,7 +19,7 @@ struct TimePickerView: View {
                 .labelsHidden() // Nasconde l'etichetta predefinita
             
             Button("Confirm") {
-                setReleaseTime()
+                viewModel.setReleaseTime(releaseTime: selectedTime)
                 viewModel.isTimePickerPresented = false
             }
             .frame(maxWidth: 115, minHeight: 35) // Imposta una larghezza massima
@@ -31,25 +31,6 @@ struct TimePickerView: View {
         }
 
     }
-    
-    func setReleaseTime() {
-        
-        if let currentCar = viewModel.currentCar {
-            if let index = viewModel.myCars?.firstIndex(where: { $0.plate == currentCar.plate }) {
-                viewModel.setReleaseTime(releaseTime: selectedTime)
-                /*
-                viewModel.myCars?[index].blockingRelationship?.releaseTime = selectedTime
-                
-                // ⚡️ Forziamo l'aggiornamento della UI creando una nuova istanza di currentCar
-                viewModel.currentCar = Car(
-                    plate: viewModel.myCars?[index].plate ?? "",
-                    status: viewModel.myCars?[index].status ?? .free,
-                    blockingRelationship: viewModel.myCars?[index].blockingRelationship
-                )
-                 */
-                
-            }
-        }
-    }
+
 }
 
