@@ -4,70 +4,155 @@ info:
   version: '1.0'
 
 paths:
-  /myCars/:
-    get:
-      summary: Get all cars registered by the user
+  /users:
+    post:
+      summary: Create a new user
       responses:
-        '200':
-          description: List of user's cars
+        '201':
+          description: User created successfully
           content:
             application/json:
               schema:
-                description: "Array of cars owned by the user"
+                type: object
+                properties:
+                  userId:
+                    type: string
+                    example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"  # UUID del nuovo utente
+        '500':
+          description: Internal server error
+          
+    get:
+      summary: Get a list of all users
+      responses:
+        '200':
+          description: A list of all registered users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    userId:
+                      type: string
+                      example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"  # UUID di un utente
+        '500':
+          description: Internal server error
+
+  /users/{userId}/cars:
+    get:
+      summary: Get all cars registered by a specific user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+      responses:
+        '200':
+          description: List of cars owned by the user
+          content:
+            application/json:
+              schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/Car"
-        '500':
-          description: Internal server error
-
-  /myCars/{plate}:
-    put:
-      summary: Register a car as owned by the user
-      parameters:
-        - name: plate
-          in: path
-          required: true
-          schema:
-            $ref: "#/components/schemas/PlateString"
-      responses:
-        '200':
-          description: Car successfully added or already exists
-        '201':
-          description: Car added for the first time
-        '500':
-          description: Internal server error
-
-    delete:
-      summary: Remove a car from the user's list
-      parameters:
-        - name: plate
-          in: path
-          required: true
-          schema:
-            $ref: "#/components/schemas/PlateString"
-      responses:
-        '200':
-          description: Car removed successfully
         '404':
-          description: Car not found in user's list
+          description: User not found
         '500':
           description: Internal server error
 
-  /myCars/currentCar:
-    put:
-      summary: Set the current active car for the user
+    post:
+      summary: Register a new car for a specific user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              description: "An object containing the plate of the car to be set as current"
               type: object
               properties:
                 plate:
                   $ref: "#/components/schemas/PlateString"
-              required:
-                - plate
+      responses:
+        '201':
+          description: Car added successfully
+        '400':
+          description: Invalid car plate format
+        '500':
+          description: Internal server error
+
+  /users/{userId}/cars/{plate}:
+    delete:
+      summary: Remove a car from a specific user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+        - name: plate
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "GC333ZZ"
+      responses:
+        '200':
+          description: Car removed successfully
+        '404':
+          description: Car not found or user not associated with the car
+        '500':
+          description: Internal server error
+
+  /users/{userId}/currentCar:
+    get:
+      summary: Get the currently active car for a specific user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+      responses:
+        '200':
+          description: Returns the currently selected car for the user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Car"
+        '404':
+          description: No active car selected for the user
+        '500':
+          description: Internal server error
+
+    put:
+      summary: Set the current active car for a specific user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plate:
+                  $ref: "#/components/schemas/PlateString"
       responses:
         '200':
           description: Current car updated successfully
@@ -76,92 +161,52 @@ paths:
         '500':
           description: Internal server error
 
-    get:
-      summary: Get the currently active car of the user
-      responses:
-        '200':
-          description: Returns the currently selected car
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Car"
-        '404':
-          description: No car currently selected
-        '500':
-          description: Internal server error
-
-  /blockingRelationships:
-    post:
-      summary: Register a blocking relationship between two cars
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              description: "Data containing the blocker and blocked car plates"
-              type: object
-              properties:
-                blockingCar:
-                  $ref: "#/components/schemas/PlateString"
-                blockedCar:
-                  $ref: "#/components/schemas/PlateString"
-      responses:
-        '201':
-          description: Blocking relationship created successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BlockingRelationship'
-        '400':
-          description: Car already involved in a blocking relationship
-        '500':
-          description: Internal server error
-
-    get:
-      summary: Get all active blocking relationships
-      responses:
-        '200':
-          description: List of blocking relationships
-          content:
-            application/json:
-              schema:
-                description: "Array of objects representing active blocking relationships"
-                type: array
-                items:
-                  $ref: '#/components/schemas/BlockingRelationship'
-        '404':
-          description: No active blocking relationship
-        '500':
-          description: Internal server error
-
-  /blockingRelationships/{id}:
-    delete:
-      summary: Resolve a blocking relationship
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Blocking relationship resolved
-        '404':
-          description: This blocking relationship doesn't exist
-        '500':
-          description: Internal server error
-
-  /blockingRelationships/{id}/askedRelease:
-  
-    parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            
+  /users/{userId}/cars/{plate}/blocking/{blockedPlate}:
     put:
-      summary: Set the askedRelease flag for a blocking relationship
+      summary: Block a car for a specific user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+        - name: plate
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "GC333ZZ"
+        - name: blockedPlate
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "GC444ZZ"
+      responses:
+        '200':
+          description: Car blocked successfully
+        '404':
+          description: Car or blocked car not found
+        '500':
+          description: Internal server error
+
+  /users/{userId}/cars/{plate}/askedRelease:
+    put:
+      summary: Set the askedRelease flag for a specific car of a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+        - name: plate
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "GC333ZZ"
       requestBody:
         required: true
         content:
@@ -171,27 +216,31 @@ paths:
               properties:
                 askedRelease:
                   type: boolean
-                  description: Indicates whether a release has been requested
+                  description: Indicates if release has been requested
       responses:
         '200':
           description: AskedRelease flag updated successfully
         '404':
-          description: This blocking relationship doesn't exist
+          description: Car not found for the user
         '500':
           description: Internal server error
-    
 
-  /blockingRelationships/{id}/releaseTime:
-  
-    parameters:
-        - name: id
+  /users/{userId}/cars/{plate}/releaseTime:
+    put:
+      summary: Set or update the planned release time for a blocked car
+      parameters:
+        - name: userId
           in: path
           required: true
           schema:
             type: string
-  
-    put:
-      summary: Set or update a planned release time for a blocked car
+            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+        - name: plate
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "GC333ZZ"
       requestBody:
         required: true
         content:
@@ -207,7 +256,7 @@ paths:
         '200':
           description: Release time updated successfully
         '404':
-          description: This blocking relationship doesn't exist
+          description: Car not found for the user
         '500':
           description: Internal server error
 
@@ -222,15 +271,13 @@ components:
           $ref: "#/components/schemas/PlateString"
         status:
           $ref: "#/components/schemas/CarStatus"
-        blockingRelationship:
-          $ref: '#/components/schemas/BlockingRelationship'
 
     CarStatus:
       title: CarStatus
-      description: "Indicates the current status of the car, including blocking conditions"
+      description: "Indicates the current status of the car"
       type: string
-      enum: ["parked_blocked", "parked_blocker"]
-      example: "parked_blocked"
+      enum: ["parked", "active", "blocked"]
+      example: "parked"
 
     PlateString:
       title: PlateString
@@ -238,22 +285,4 @@ components:
       type: string
       pattern: "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
       example: "GC333ZZ"
-      
-    BlockingRelationship:
-      title: BlockingRelationship
-      description: "Details of a blocking relationship"
-      type: object
-      properties:
-        id:
-          type: string
-          description: "id of the relationship"
-        blockerCar:
-          $ref: "#/components/schemas/PlateString"
-        blockedCar:
-          $ref: "#/components/schemas/PlateString"
-        askedRelease:
-          type: boolean
-        releaseTime:
-          type: string
-          format: time
-          description: "Planned release time (HH:MM format)"
+
