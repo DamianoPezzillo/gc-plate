@@ -16,8 +16,8 @@ paths:
                 type: object
                 properties:
                   userId:
-                    type: string
-                    example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"  # UUID del nuovo utente
+                    type: integer
+                    example: 123456 # UUID del nuovo utente
         '500':
           description: Internal server error
           
@@ -31,24 +31,22 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    userId:
-                      type: string
-                      example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"  # UUID di un utente
+                  $ref: '#/components/schemas/User'
         '500':
           description: Internal server error
 
   /users/{userId}/cars:
-    get:
-      summary: Get all cars registered by a specific user
-      parameters:
+  
+    parameters:
         - name: userId
           in: path
           required: true
           schema:
-            type: string
-            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+            type: integer
+            example: 123456
+  
+    get:
+      summary: Get all cars registered by a specific user
       responses:
         '200':
           description: List of cars owned by the user
@@ -65,13 +63,6 @@ paths:
 
     post:
       summary: Register a new car for a specific user
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
       requestBody:
         required: true
         content:
@@ -90,21 +81,23 @@ paths:
           description: Internal server error
 
   /users/{userId}/cars/{plate}:
-    delete:
-      summary: Remove a car from a specific user
-      parameters:
+  
+    parameters:
         - name: userId
           in: path
           required: true
           schema:
-            type: string
-            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+            type: integer
+            example: 123456
         - name: plate
           in: path
           required: true
           schema:
             type: string
             example: "GC333ZZ"
+  
+    delete:
+      summary: Remove a car from a specific user
       responses:
         '200':
           description: Car removed successfully
@@ -114,15 +107,17 @@ paths:
           description: Internal server error
 
   /users/{userId}/currentCar:
-    get:
-      summary: Get the currently active car for a specific user
-      parameters:
+  
+    parameters:
         - name: userId
           in: path
           required: true
           schema:
-            type: string
-            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+            type: integer
+            example: 123456
+  
+    get:
+      summary: Get the currently active car for a specific user
       responses:
         '200':
           description: Returns the currently selected car for the user
@@ -137,13 +132,6 @@ paths:
 
     put:
       summary: Set the current active car for a specific user
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
       requestBody:
         required: true
         content:
@@ -162,15 +150,14 @@ paths:
           description: Internal server error
 
   /users/{userId}/cars/{plate}/blocking/{blockedPlate}:
-    put:
-      summary: Block a car for a specific user
-      parameters:
+  
+    parameters:
         - name: userId
           in: path
           required: true
           schema:
-            type: string
-            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
+            type: integer
+            example: 123456
         - name: plate
           in: path
           required: true
@@ -183,6 +170,9 @@ paths:
           schema:
             type: string
             example: "GC444ZZ"
+  
+    put:
+      summary: Block a car for a specific user
       responses:
         '200':
           description: Car blocked successfully
@@ -192,21 +182,23 @@ paths:
           description: Internal server error
 
   /users/{userId}/cars/{plate}/askedRelease:
+  
+    parameters:
+          - name: userId
+            in: path
+            required: true
+            schema:
+              type: integer
+              example: 123456
+          - name: plate
+            in: path
+            required: true
+            schema:
+              type: string
+              example: "GC333ZZ"
+  
     put:
       summary: Set the askedRelease flag for a specific car of a user
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
-        - name: plate
-          in: path
-          required: true
-          schema:
-            type: string
-            example: "GC333ZZ"
       requestBody:
         required: true
         content:
@@ -226,21 +218,23 @@ paths:
           description: Internal server error
 
   /users/{userId}/cars/{plate}/releaseTime:
+  
+    parameters:
+          - name: userId
+            in: path
+            required: true
+            schema:
+              type: integer
+              example: 123456
+          - name: plate
+            in: path
+            required: true
+            schema:
+              type: string
+              example: "GC333ZZ"
+  
     put:
       summary: Set or update the planned release time for a blocked car
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            example: "d2b9b8fe-28b7-4c7d-bcfc-859fa2c8ac82"
-        - name: plate
-          in: path
-          required: true
-          schema:
-            type: string
-            example: "GC333ZZ"
       requestBody:
         required: true
         content:
@@ -262,6 +256,21 @@ paths:
 
 components:
   schemas:
+    User:
+      title: User
+      description: "This object represents a single user"
+      type: object
+      properties:
+        userId:
+          type: integer
+          example: 123456
+        cars:
+          type: array
+          items:
+            $ref: "#/components/schemas/Car"
+        currentCar:
+            $ref: "#/components/schemas/Car"
+  
     Car:
       title: Car
       description: "This object represents a single car"
@@ -271,6 +280,17 @@ components:
           $ref: "#/components/schemas/PlateString"
         status:
           $ref: "#/components/schemas/CarStatus"
+        blocking:
+          $ref: '#/components/schemas/PlateString'
+        askedRelease:
+          type: boolean
+          description: "Indicates if release has been requested"
+          example: false
+        releaseTime:
+          type: string
+          format: time
+          description: "Planned release time (HH:MM format)"
+          example: "14:30"   
 
     CarStatus:
       title: CarStatus
