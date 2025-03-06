@@ -237,137 +237,121 @@ class ViewModel {
     }
     
     func unparkCar() {
-            // Verifica che la macchina abbia una relazione di blocco attiva
+        // TO DO
+    }
+        
+    func formattedDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm a"  // Mostra solo ora e minuti
+        return formatter.string(from: date)
+    }
+    
+    func setReleaseTime(userId: Int, plate: String, releaseTime: Date) {
+        if user.currentCar == nil || user.currentCar?.status != .parked_blocked {
+            print("No blocking relationship found for this car.")
+            return
+        }
+        
+        api.setReleaseTime(userId: userId, plate: plate, releaseTime: formattedDate(releaseTime)) { result in
+            switch result {
+            case .success(let message):
+                print(message)
+                if let index = self.user.cars?.firstIndex(where: { $0.plate == self.user.currentCar?.plate }) {
+                    self.user.cars?[index].releaseTime = releaseTime
+                    // forse aggiornare anche current car?
+                }
+            case .failure(let error):
+                print("Failed to set releaseTime: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    func requestRelease() {
         guard let currentCar = user.currentCar, let blockingCar = user.cars?.first(where: { $0.plate == currentCar.blocking }) else {
-                print("No blocking relationship found for this car.")
-                return
-            }
-            
-            // Chiamata all'API per risolvere la relazione di blocco
-            api.resolveBlockingRelationship(id: blockingCar.plate) { result in
-                switch result {
-                case .success(let message):
-                    print(message)
-                    // Resetta la relazione di blocco
-                    self.user.currentCar?.blocking = nil
-                    self.user.currentCar?.status = .free
-                case .failure(let error):
-                    print("Failed to unpark the car: \(error.localizedDescription)")
+            print("No blocking relationship found for this car.")
+            return
+        }
+        
+        let askedRelease = !blockingCar.askedRelease
+        
+        api.requestRelease(id: blockingCar.plate, askedRelease: askedRelease) { result in
+            switch result {
+            case .success(let message):
+                print(message)
+                if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                    self.user.cars?[index].askedRelease = askedRelease
                 }
+            case .failure(let error):
+                print("Failed to request release: \(error.localizedDescription)")
             }
         }
-        
-        func formattedDate(_ date: Date) -> String {
-            let formatter = DateFormatter()
-            formatter.dateFormat = "HH:mm a"  // Mostra solo ora e minuti
-            return formatter.string(from: date)
+    }
+    
+    func deleteCar(car: Car) {
+        guard let index = user.cars?.firstIndex(where: { $0.plate == car.plate }) else {
+            print("Car not found in user's cars list.")
+            return
         }
         
-        func setReleaseTime(releaseTime: Date) {
-            guard let currentCar = user.currentCar, let blockingCar = user.cars?.first(where: { $0.plate == currentCar.blocking }) else {
-                print("No blocking relationship found for this car.")
-                return
+        api.removeCar(plate: car.plate) { result in
+            switch result {
+            case .success(let message):
+                print(message)
+                self.user.cars?.remove(at: index)
+                
+                // Se l'auto eliminata era la currentCar, resetta currentCar a nil
+                if self.user.currentCar?.plate == car.plate {
+                    self.user.currentCar = nil
+                }
+            case .failure(let error):
+                print("Failed to delete car: \(error.localizedDescription)")
             }
-            
-            api.setReleaseTime(id: blockingCar.plate, releaseTime: formattedDate(releaseTime)) { result in
-                switch result {
-                case .success(let message):
-                    print(message)
-                    if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
-                        self.user.cars?[index].releaseTime = releaseTime
+        }
+    }
+    
+    func registerCar(plate: String) {
+        if user.cars?.contains(where: { $0.plate == plate }) == true {
+            print("Car is already registered.")
+            return
+        }
+        
+        api.registerCar(plate: plate) { result in
+            switch result {
+            case .success(let message):
+                print(message)
+                let newCar = Car(plate: plate, status: .free)
+                self.user.cars?.append(newCar)
+                
+                // Se non c'è una currentCar selezionata, imposta la nuova macchina come currentCar
+                if self.user.currentCar == nil {
+                    self.user.currentCar = newCar
+                }
+            case .failure(let error):
+                print("Failed to register car: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    func reportBlockingCar(blocker: String, blocked: String, isMyCarBlocked: Bool) {
+        api.createBlockingRelationship(blockingCar: blocker, blockedCar: blocked) { result in
+            switch result {
+            case .success(let blockingRelationship):
+                print("Blocking relationship created successfully: \(blockingRelationship)")
+                
+                if isMyCarBlocked {
+                    if let index = self.user.cars?.firstIndex(where: { $0.plate == blocked }) {
+                        self.user.cars?[index].blocking = blockingRelationship.id
                     }
-                case .failure(let error):
-                    print("Failed to set releaseTime: \(error.localizedDescription)")
-                }
-            }
-        }
-        
-        func requestRelease() {
-            guard let currentCar = user.currentCar, let blockingCar = user.cars?.first(where: { $0.plate == currentCar.blocking }) else {
-                print("No blocking relationship found for this car.")
-                return
-            }
-            
-            let askedRelease = !blockingCar.askedRelease
-            
-            api.requestRelease(id: blockingCar.plate, askedRelease: askedRelease) { result in
-                switch result {
-                case .success(let message):
-                    print(message)
-                    if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
-                        self.user.cars?[index].askedRelease = askedRelease
+                } else {
+                    if let index = self.user.cars?.firstIndex(where: { $0.plate == blocker }) {
+                        self.user.cars?[index].blocking = blockingRelationship.id
                     }
-                case .failure(let error):
-                    print("Failed to request release: \(error.localizedDescription)")
                 }
+            case .failure(let error):
+                print("Failed to create blocking relationship: \(error.localizedDescription)")
             }
         }
-        
-        func deleteCar(car: Car) {
-            guard let index = user.cars?.firstIndex(where: { $0.plate == car.plate }) else {
-                print("Car not found in user's cars list.")
-                return
-            }
-            
-            api.removeCar(plate: car.plate) { result in
-                switch result {
-                case .success(let message):
-                    print(message)
-                    self.user.cars?.remove(at: index)
-                    
-                    // Se l'auto eliminata era la currentCar, resetta currentCar a nil
-                    if self.user.currentCar?.plate == car.plate {
-                        self.user.currentCar = nil
-                    }
-                case .failure(let error):
-                    print("Failed to delete car: \(error.localizedDescription)")
-                }
-            }
-        }
-        
-        func registerCar(plate: String) {
-            if user.cars?.contains(where: { $0.plate == plate }) == true {
-                print("Car is already registered.")
-                return
-            }
-            
-            api.registerCar(plate: plate) { result in
-                switch result {
-                case .success(let message):
-                    print(message)
-                    let newCar = Car(plate: plate, status: .free)
-                    self.user.cars?.append(newCar)
-                    
-                    // Se non c'è una currentCar selezionata, imposta la nuova macchina come currentCar
-                    if self.user.currentCar == nil {
-                        self.user.currentCar = newCar
-                    }
-                case .failure(let error):
-                    print("Failed to register car: \(error.localizedDescription)")
-                }
-            }
-        }
-        
-        func reportBlockingCar(blocker: String, blocked: String, isMyCarBlocked: Bool) {
-            api.createBlockingRelationship(blockingCar: blocker, blockedCar: blocked) { result in
-                switch result {
-                case .success(let blockingRelationship):
-                    print("Blocking relationship created successfully: \(blockingRelationship)")
-                    
-                    if isMyCarBlocked {
-                        if let index = self.user.cars?.firstIndex(where: { $0.plate == blocked }) {
-                            self.user.cars?[index].blocking = blockingRelationship.id
-                        }
-                    } else {
-                        if let index = self.user.cars?.firstIndex(where: { $0.plate == blocker }) {
-                            self.user.cars?[index].blocking = blockingRelationship.id
-                        }
-                    }
-                case .failure(let error):
-                    print("Failed to create blocking relationship: \(error.localizedDescription)")
-                }
-            }
-        }
+    }
 
 
 
