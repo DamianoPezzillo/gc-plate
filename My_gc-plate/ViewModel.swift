@@ -41,7 +41,7 @@ class ViewModel {
     
     var recognizedText: String = ""
     var isCameraViewPresented = false
-    var isSelectionViewPresented = true
+    var isSelectionViewPresented = false
     var isCurrentCarViewPresented = false
     var isTimePickerPresented = false
     
@@ -237,156 +237,243 @@ class ViewModel {
     }
     
     func unparkCar() {
-        // TO DO
-    }
         
-    func formattedDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm a"  // Mostra solo ora e minuti
-        return formatter.string(from: date)
-    }
-    
-    func setReleaseTime(releaseTime: Date) {
-        // Assicurati che currentCar non sia nil e che lo stato sia "parked_blocked"
-        guard let currentCar = user.currentCar, currentCar.status == .parked_blocked else {
-            print("No blocking relationship found for this car.")
+        // Assicurati che currentCar non sia nil e che lo stato sia attualmente "parked_blocker"
+        guard let currentCar = user.currentCar, currentCar.status == .parked_blocker else {
+            print("no current car selected or current car is not blocking another car")
             return
         }
         
-        api.setReleaseTime(userId: user.id, plate: currentCar.plate, releaseTime: formattedDate(releaseTime)) { result in
-            switch result {
-            case .success(let message):
-                print(message)
-                if let index = self.user.cars?.firstIndex(where: { $0.plate == self.user.currentCar?.plate }) {
-                    self.user.cars?[index].releaseTime = releaseTime
+        // Rimuovere il blocco sull'auto bloccata
+        self.api.blockCar(userId: self.user.id, plate: currentCar.plate, blockedPlate: "") { blockResult in
+            switch blockResult {
+            case .success:
+                print("Blocco rimosso")
+                if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                    self.user.cars?[index].blocking = nil
                     // forse aggiornare anche current car?
-                }
-            case .failure(let error):
-                print("Failed to set releaseTime: \(error.localizedDescription)")
-            }
-        }
-    }
-    
-    func requestRelease() {
-        // Assicurati che currentCar non sia nil e che lo stato sia "parked_blocked"
-        guard let currentCar = user.currentCar, currentCar.status == .parked_blocked else {
-            print("No blocking relationship found for this car.")
-            return
-        }
-        
-        // Imposta la variabile askedRelease, assumendo che l'auto sia bloccata
-        let askedRelease = currentCar.askedRelease
-        
-        // Chiamata API per richiedere il rilascio
-        api.setAskedRelease(userId: user.id, plate: currentCar.plate, askedRelease: askedRelease) { result in
-            switch result {
-            case .success(let message):
-                print(message)
-                // Aggiorna il flag askedRelease nella lista delle auto dell'utente
-                if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
-                    self.user.cars?[index].askedRelease = askedRelease
-                }
-            case .failure(let error):
-                print("Failed to request release: \(error.localizedDescription)")
-            }
-        }
-    }
-
-    
-    func deleteCar(car: Car) {
-        guard let index = user.cars?.firstIndex(where: { $0.plate == car.plate }) else {
-            print("Car not found in user's cars list.")
-            return
-        }
-        
-        api.removeCar(userId: user.id, plate: car.plate) { result in
-            switch result {
-            case .success(let message):
-                print(message)
-                self.user.cars?.remove(at: index)
-                
-                // Se l'auto eliminata era la currentCar, resetta currentCar a nil
-                if self.user.currentCar?.plate == car.plate {
-                    self.user.currentCar = nil
-                }
-            case .failure(let error):
-                print("Failed to delete car: \(error.localizedDescription)")
-            }
-        }
-    }
-    
-    func registerCar(plate: String) {
-        // TO DO
-    }
-    
-    // funzione chiamata quando l'utente parcheggia in doppia fila
-    func blockCar(blocked: String) {
-        
-        // Assicurati che currentCar non sia nil e che lo stato sia attualmente "free"
-        guard let currentCar = user.currentCar, currentCar.status == .free else {
-            print("No blocking relationship found for this car.")
-            return
-        }
-        
-        let procede: Bool
-        procede = isCarRegistered(plate: blocked) { owner in
-            if let _ = owner {
-                return true
-            } else {
-                return false
-            }
-        }
-        
-        api.blockCar(userId: user.id, plate: currentCar.plate, blockedPlate: blocked) { result in
-            switch result {
-            case .success(let successString):
-                print("\(successString) : \(currentCar.plate) blocks \(blocked)")
-                
-                if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
-                    self.user.cars?[index].blocking = blocked
+                    // notificare utente
                 }
                 
             case .failure(let error):
-                print("Failed to create blocking relationship: \(error.localizedDescription)")
+                print("operazione di sblocco non riuscita: \(error)")
             }
         }
-    }
-    
-    func reportBlock(blocker: String) {
         
     }
-    
-    func isCarRegistered(plate: String, completion: @escaping (User?) -> Bool) {
-        api.getUsers() { result in
-            switch result {
-            case .success(let users):
-                // Esegui una ricerca per vedere se l'auto con la targa scannerizzata appartiene a un altro utente
-                for user in users {
-                    if user.id != self.user.id {  // Ignora l'utente attuale
-                        // Verifica se l'auto con la targa esiste tra le auto di questo utente
-                        if let cars = user.cars, cars.contains(where: { $0.plate == plate }) {
-                            // Se la macchina appartiene a un altro utente, restituisci il user
-                            print("This car is registered to another user: \(user.id)")
-                            completion(user)  // Ritorna l'utente
-                            return
+        
+        func formattedDate(_ date: Date) -> String {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "HH:mm a"  // Mostra solo ora e minuti
+            return formatter.string(from: date)
+        }
+        
+        func setReleaseTime(releaseTime: Date) {
+            // Assicurati che currentCar non sia nil e che lo stato sia "parked_blocked"
+            guard let currentCar = user.currentCar, currentCar.status == .parked_blocked else {
+                print("No blocking relationship found for this car.")
+                return
+            }
+            
+            api.setReleaseTime(userId: user.id, plate: currentCar.plate, releaseTime: formattedDate(releaseTime)) { result in
+                switch result {
+                case .success(let message):
+                    print(message)
+                    if let index = self.user.cars?.firstIndex(where: { $0.plate == self.user.currentCar?.plate }) {
+                        self.user.cars?[index].releaseTime = releaseTime
+                        // forse aggiornare anche current car?
+                    }
+                case .failure(let error):
+                    print("Failed to set releaseTime: \(error.localizedDescription)")
+                }
+            }
+        }
+        
+        func requestRelease() {
+            // Assicurati che currentCar non sia nil e che lo stato sia "parked_blocked"
+            guard let currentCar = user.currentCar, currentCar.status == .parked_blocked else {
+                print("No blocking relationship found for this car.")
+                return
+            }
+            
+            // Imposta la variabile askedRelease, assumendo che l'auto sia bloccata
+            let askedRelease = currentCar.askedRelease
+            
+            // Chiamata API per richiedere il rilascio
+            api.setAskedRelease(userId: user.id, plate: currentCar.plate, askedRelease: askedRelease) { result in
+                switch result {
+                case .success(let message):
+                    print(message)
+                    // Aggiorna il flag askedRelease nella lista delle auto dell'utente
+                    if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                        self.user.cars?[index].askedRelease = askedRelease
+                    }
+                case .failure(let error):
+                    print("Failed to request release: \(error.localizedDescription)")
+                }
+            }
+        }
+        
+        
+        func deleteCar(car: Car) {
+            guard let index = user.cars?.firstIndex(where: { $0.plate == car.plate }) else {
+                print("Car not found in user's cars list.")
+                return
+            }
+            
+            api.removeCar(userId: user.id, plate: car.plate) { result in
+                switch result {
+                case .success(let message):
+                    print(message)
+                    self.user.cars?.remove(at: index)
+                    
+                    // Se l'auto eliminata era la currentCar, resetta currentCar a nil
+                    if self.user.currentCar?.plate == car.plate {
+                        self.user.currentCar = nil
+                    }
+                case .failure(let error):
+                    print("Failed to delete car: \(error.localizedDescription)")
+                }
+            }
+        }
+        
+        func registerCar(plate: String) {
+            getOwner(plate: plate) { owner in
+                guard let owner = owner else {
+                    print("this car can be claimed")
+                    self.api.registerCar(userId: self.user.id, plate: plate) { result in
+                        switch result {
+                        case .success:
+                            print("Car \(plate) successfully registered!")
+                            if self.user.cars != nil {
+                                var cars = self.user.cars
+                                cars?.append(Car(plate: plate, status: .free))
+                                self.user.cars = cars
+                            } else {
+                                let newCar = Car(plate: plate, status: .free)
+                                let cars = [newCar]
+                                self.user.cars = cars
+                                self.user.currentCar = newCar
+                            }
+                        case .failure(let error):
+                            print("Failed to register car: \(error.localizedDescription)")
                         }
                     }
+                    return
                 }
                 
-                // Se non è stato trovato alcun utente con quella targa
-                print("This car is not registered to any user.")
-                completion(nil)  // Nessun utente trovato
+                // gestire richiesta di cambio di proprietà
+                // TO DO
                 
-            case .failure(let error):
-                print("Failed to assess if the car is registered: \(error.localizedDescription)")
-                completion(nil)  // Gestisci l'errore
             }
         }
-    }
-
-
-
-
-
-    
+        
+        // Funzione chiamata quando l'utente parcheggia in doppia fila
+        func blockCar(blocked: String) {
+            
+            // Assicurati che currentCar non sia nil e che lo stato sia attualmente "free"
+            guard let currentCar = user.currentCar, currentCar.status == .free else {
+                print("Blocking relationship already present for this car")
+                return
+            }
+            
+            // Controllo che l'auto che si vuole bloccare è registrata nell'app
+            getOwner(plate: blocked) { owner in
+                guard let owner = owner else {
+                    print("Cannot block: the car \(blocked) is not registered in the app.")
+                    return
+                }
+                
+                print("Car \(blocked) is registered and belongs to user \(owner.id). Proceeding with blocking...")
+                
+                self.api.blockCar(userId: self.user.id, plate: currentCar.plate, blockedPlate: blocked) { result in
+                    switch result {
+                    case .success(let successString):
+                        print("\(successString) : \(currentCar.plate) blocks \(blocked)")
+                        
+                        if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                            self.user.cars?[index].blocking = blocked
+                            self.user.cars?[index].status = .parked_blocker
+                            self.user.currentCar = self.user.cars?[index]
+                            
+                        }
+                        
+                        // notifica utenti
+                        return
+                        
+                    case .failure(let error):
+                        print("Failed to create blocking relationship: \(error.localizedDescription)")
+                        return
+                    }
+                }
+            }
+        }
+        
+        
+        func reportBlock(blocker: String) {
+            // Assicurati che currentCar non sia nil e che lo stato sia attualmente "free"
+            guard let currentCar = user.currentCar, currentCar.status == .free else {
+                print("Blocking relationship already present for this car")
+                return
+            }
+            
+            getOwner(plate: blocker) { owner in
+                guard let owner = owner else {
+                    print("Cannot report block: the car \(blocker) is not registered in the app.")
+                    return
+                }
+                
+                print("Car \(blocker) is registered and belongs to user \(owner.id). Reporting block...")
+                
+                self.api.blockCar(userId: owner.id, plate: blocker, blockedPlate: currentCar.plate) { result in
+                    switch result {
+                    case .success(let successString):
+                        print("\(successString) : \(blocker) blocks \(currentCar.plate)")
+                        
+                        //cambiare stato della current car
+                        if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+                            self.user.cars?[index].status = .parked_blocked
+                            self.user.currentCar = self.user.cars?[index]
+                        }
+                        
+                        // notifica utenti
+                        return
+                        
+                    case .failure(let error):
+                        print("Failed to create blocking relationship: \(error.localizedDescription)")
+                        return
+                    }
+                }
+            }
+        }
+        
+        func getOwner(plate: String, completion: @escaping (User?) -> Void) {
+            api.getUsers() { result in
+                switch result {
+                case .success(let users):
+                    // Esegui una ricerca per vedere se l'auto con la targa scannerizzata appartiene a un altro utente
+                    for user in users {
+                        if user.id != self.user.id {  // Ignora l'utente attuale
+                            // Verifica se l'auto con la targa esiste tra le auto di questo utente
+                            if let cars = user.cars, cars.contains(where: { $0.plate == plate }) {
+                                // Se la macchina appartiene a un altro utente, restituisci il user
+                                print("This car is registered to another user: \(user.id)")
+                                completion(user)  // Ritorna l'utente
+                                return
+                            }
+                        }
+                    }
+                    
+                    // Se non è stato trovato alcun utente con quella targa
+                    print("This car is not registered to any user.")
+                    completion(nil)  // Nessun utente trovato
+                    
+                case .failure(let error):
+                    print("Failed to assess if the car is registered: \(error.localizedDescription)")
+                    completion(nil)  // Gestisci l'errore
+                }
+            }
+        }
+        
 }
+

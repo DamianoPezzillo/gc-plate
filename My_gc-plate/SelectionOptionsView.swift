@@ -36,12 +36,12 @@ struct SelectionOptionsView: View {
             }
             
             Button(action: {
-                guard let myCarPlate = viewModel.currentCar?.plate else {
+                guard let _ = viewModel.user.currentCar?.plate else {
                     errorMessage = "Error: No current car selected."
                     showError = true
                     return
                 }
-                viewModel.reportBlockingCar(blocker: recognizedText, blocked: myCarPlate, isMyCarBlocked: true)
+                viewModel.reportBlock(blocker: recognizedText)
             }) {
                 Text("🚧 Mark this car as blocker")
                     .frame(maxWidth: .infinity)
@@ -52,12 +52,12 @@ struct SelectionOptionsView: View {
             }
             
             Button(action: {
-                guard let myCarPlate = viewModel.currentCar?.plate else {
+                guard let myCarPlate = viewModel.user.currentCar?.plate else {
                     errorMessage = "Error: No current car selected."
                     showError = true
                     return
                 }
-                viewModel.reportBlockingCar(blocker: myCarPlate, blocked: recognizedText, isMyCarBlocked: false)
+                viewModel.blockCar(blocked: recognizedText)
             }) {
                 Text("🚧 Mark my car as blocker")
                     .frame(maxWidth: .infinity)

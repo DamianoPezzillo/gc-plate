@@ -14,7 +14,7 @@ struct ContentView: View {
         VStack(spacing: 20) {
             
             // Current car section
-            if let currentCar = viewModel.currentCar {
+            if let currentCar = viewModel.user.currentCar {
                 VStack {
                     Text("🚗 Current Car")
                         .font(.title2)
@@ -37,11 +37,11 @@ struct ContentView: View {
                     }
                     .sheet(isPresented: $viewModel.isCurrentCarViewPresented) {
                         CurrentCarDetailView(car: currentCar, viewModel: viewModel)
-                            .presentationDetents([.fraction(viewModel.currentCar?.status == .free ? 0.20 : 0.40)])
+                            .presentationDetents([.fraction(viewModel.user.currentCar?.status == .free ? 0.20 : 0.40)])
                         }
                     
                     // Notifica richiesta di rilascio
-                    if let blockingInfo = currentCar.blockingRelationship, blockingInfo.askedRelease {
+                    if currentCar.askedRelease {
                         Text(currentCar.status == .parked_blocked ? "✅ Release request sent successfully!" : "⚠️ The blocked car requested immediate release!")
                             .foregroundColor(currentCar.status == .parked_blocked ? .green : .orange)
                             .padding()
@@ -54,12 +54,12 @@ struct ContentView: View {
                     }
                     
                     // ✅ Notifica di successo dopo aver settato un release time
-                    if let releaseTime = currentCar.blockingRelationship?.releaseTime {
+                    if (currentCar.releaseTime != nil) {
                         VStack {
                             Text("✅ Release Time Set!")
                                 .bold()
                                 .foregroundColor(.green)
-                            Text("The car will be released by: \(viewModel.formattedDate(releaseTime))")
+                            Text("The car will be released by: \(viewModel.formattedDate(currentCar.releaseTime!))")
                                 .font(.subheadline)
                                 .foregroundColor(.gray)
                         }
@@ -108,7 +108,7 @@ struct ContentView: View {
                                         // Cambia stato della richiesta di rilascio
                                         viewModel.requestRelease()
                                     }) {
-                                        Text(currentCar.blockingRelationship?.askedRelease == true ? "Cancel Release Request" : "Request Immediate Release")
+                                        Text(currentCar.askedRelease == true ? "Cancel Release Request" : "Request Immediate Release")
                                             .padding()
                                             .frame(maxWidth: .infinity)
                                             .foregroundColor(.red)
@@ -121,36 +121,41 @@ struct ContentView: View {
             }
             
             // My Cars Section
-            VStack() {
+            VStack(alignment: .leading, spacing: 10) {
                 Text("🚙 My Cars")
                     .font(.title2)
                     .bold()
-
-                List(viewModel.myCars ?? []) { car in
-                    Button(action: {
-                        viewModel.currentCar = car
-                    }) {
-                        HStack {
-                            Text(car.plate)
-                            Spacer()
-                            if viewModel.currentCar?.plate == car.plate {
-                                Text("✔️ Selected")
-                                    .foregroundColor(.green)
+                if let cars = viewModel.user.cars {
+                    List(cars ?? []) { car in
+                        
+                        Button(action: {
+                            viewModel.user.currentCar = car
+                        }) {
+                            HStack {
+                                Text(car.plate)
+                                Spacer()
+                                if viewModel.user.currentCar?.plate == car.plate {
+                                    Text("✔️ Selected")
+                                        .foregroundColor(.green)
+                                }
+                                Spacer()
+                                Button(action: {
+                                    viewModel.deleteCar(car: car)
+                                }) {
+                                        Image(systemName: "trash")
+                                            .foregroundColor(.red)
+                                }
                             }
-                            Spacer()
-                            Button(action: {
-                                viewModel.deleteCar(car: car)
-                                        }) {
-                                            Image(systemName: "trash")
-                                                .foregroundColor(.red)
-                                        }
                         }
+
                     }
+                    .frame(maxWidth: .infinity)
+                    .background(Color.gray.opacity(0.2))
+                    .cornerRadius(10)
                 }
-                .frame(maxWidth: .infinity)
-                .background(Color.gray.opacity(0.2))
-                .cornerRadius(10)
+                
             }
+
             
             
              
