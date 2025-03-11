@@ -126,7 +126,7 @@ struct ContentView: View {
                     .font(.title2)
                     .bold()
                 if let cars = viewModel.user.cars {
-                    List(cars ?? []) { car in
+                    List(cars) { car in
                         
                         Button(action: {
                             viewModel.user.currentCar = car

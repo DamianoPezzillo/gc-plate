@@ -149,6 +149,43 @@ paths:
         '500':
           description: Internal server error
 
+  /users/{userId}/cars/{plate}/status:
+    parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 123456
+        - name: plate
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "GC333ZZ"
+  
+    put:
+      summary: Update the status of a car for a specific user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  $ref: "#/components/schemas/CarStatus"
+      responses:
+        '200':
+          description: Car status updated successfully
+        '400':
+          description: Invalid status value
+        '404':
+          description: Car not found for the user
+        '500':
+          description: Internal server error
+
+
   /users/{userId}/cars/{plate}/blocking/{blockedPlate}:
   
     parameters:
@@ -180,6 +217,8 @@ paths:
           description: Car or blocked car not found
         '500':
           description: Internal server error
+
+  
 
   /users/{userId}/cars/{plate}/askedRelease:
   
@@ -305,4 +344,3 @@ components:
       type: string
       pattern: "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
       example: "GC333ZZ"
-

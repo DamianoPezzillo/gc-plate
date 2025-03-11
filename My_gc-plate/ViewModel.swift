@@ -251,7 +251,8 @@ class ViewModel {
                 print("Blocco rimosso")
                 if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
                     self.user.cars?[index].blocking = nil
-                    // forse aggiornare anche current car?
+                    self.user.cars?[index].status = .free
+                    self.user.currentCar = self.user.cars?[index]
                     // notificare utente
                 }
                 
@@ -281,7 +282,7 @@ class ViewModel {
                     print(message)
                     if let index = self.user.cars?.firstIndex(where: { $0.plate == self.user.currentCar?.plate }) {
                         self.user.cars?[index].releaseTime = releaseTime
-                        // forse aggiornare anche current car?
+                        self.user.currentCar = self.user.cars?[index]
                     }
                 case .failure(let error):
                     print("Failed to set releaseTime: \(error.localizedDescription)")
@@ -297,7 +298,7 @@ class ViewModel {
             }
             
             // Imposta la variabile askedRelease, assumendo che l'auto sia bloccata
-            let askedRelease = currentCar.askedRelease
+            let askedRelease = !currentCar.askedRelease
             
             // Chiamata API per richiedere il rilascio
             api.setAskedRelease(userId: user.id, plate: currentCar.plate, askedRelease: askedRelease) { result in
@@ -307,6 +308,7 @@ class ViewModel {
                     // Aggiorna il flag askedRelease nella lista delle auto dell'utente
                     if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
                         self.user.cars?[index].askedRelease = askedRelease
+                        self.user.currentCar = self.user.cars?[index]
                     }
                 case .failure(let error):
                     print("Failed to request release: \(error.localizedDescription)")
