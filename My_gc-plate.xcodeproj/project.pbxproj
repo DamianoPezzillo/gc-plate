@@ -11,6 +11,7 @@
 		7F3E38B42D5F8011003B99DE /* TimePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3E38B32D5F8011003B99DE /* TimePickerView.swift */; };
 		7FBDD2AB2D5A0CFA008A5A49 /* SelectionOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */; };
 		7FBDD2AD2D5A1D96008A5A49 /* CurrentCarDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */; };
+		7FCA2F362D807C910020CDC0 /* doc in Resources */ = {isa = PBXBuildFile; fileRef = 7FCA2F352D807C910020CDC0 /* doc */; };
 		7FDE2A4E2D562A8A004416F2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7FDE2A4D2D562A8A004416F2 /* Assets.xcassets */; };
 		7FDE2A512D562A8A004416F2 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7FDE2A502D562A8A004416F2 /* Preview Assets.xcassets */; };
 		7FDE2A742D562C9E004416F2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDE2A732D562C9E004416F2 /* ContentView.swift */; };
@@ -51,6 +52,7 @@
 		7F3E38B32D5F8011003B99DE /* TimePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimePickerView.swift; sourceTree = "<group>"; };
 		7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionOptionsView.swift; sourceTree = "<group>"; };
 		7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentCarDetailView.swift; sourceTree = "<group>"; };
+		7FCA2F352D807C910020CDC0 /* doc */ = {isa = PBXFileReference; lastKnownFileType = folder; path = doc; sourceTree = "<group>"; };
 		7FDE2A462D562A88004416F2 /* My_gc-plate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "My_gc-plate.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7FDE2A4D2D562A8A004416F2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7FDE2A502D562A8A004416F2 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -116,6 +118,7 @@
 		7FDE2A3D2D562A87004416F2 = {
 			isa = PBXGroup;
 			children = (
+				7FCA2F352D807C910020CDC0 /* doc */,
 				7FDE2A482D562A88004416F2 /* My_gc-plate */,
 				7FDE2A592D562A8A004416F2 /* My_gc-plateTests */,
 				7FDE2A632D562A8A004416F2 /* My_gc-plateUITests */,
@@ -290,6 +293,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7FCA2F362D807C910020CDC0 /* doc in Resources */,
 				7FDE2A512D562A8A004416F2 /* Preview Assets.xcassets in Resources */,
 				7FDE2A4E2D562A8A004416F2 /* Assets.xcassets in Resources */,
 			);

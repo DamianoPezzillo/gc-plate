@@ -3,7 +3,7 @@ import Alamofire
 
 class API {
     static let shared = API()
-    let baseURL = "" // to be determined
+    let baseURL = "https://608a3513-d4a2-4c24-b2e3-304a83b8c8a9.mock.pstmn.io" // to be determined
     
     func getUsers(completion: @escaping (Result<[User], Error>) -> Void) {
         let url = "\(baseURL)/users"
@@ -146,6 +146,29 @@ class API {
                 }
             }
     }
+    
+    func updateCarStatus(userId: Int, plate: String, status: CarStatus, completion: @escaping (Result<String, Error>) -> Void) {
+        let url = "\(baseURL)/users/\(userId)/cars/\(plate)/status"
+        let parameters: [String: Any] = ["status": status]
+
+        AF.request(url, method: .put, parameters: parameters, encoding: JSONEncoding.default)
+            .validate()
+            .response { response in
+                switch response.response?.statusCode {
+                case 200:
+                    completion(.success("Car status updated successfully"))
+                case 400:
+                    completion(.failure(NSError(domain: "", code: 400, userInfo: [NSLocalizedDescriptionKey: "Invalid status value"])))
+                case 404:
+                    completion(.failure(NSError(domain: "", code: 404, userInfo: [NSLocalizedDescriptionKey: "Car not found for the user"])))
+                case 500:
+                    completion(.failure(NSError(domain: "", code: 500, userInfo: [NSLocalizedDescriptionKey: "Internal server error"])))
+                default:
+                    completion(.failure(NSError(domain: "", code: response.response?.statusCode ?? 0, userInfo: [NSLocalizedDescriptionKey: "Unexpected error"])))
+                }
+            }
+    }
+
     
     func setAskedRelease(userId: Int, plate: String, askedRelease: Bool, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/cars/\(plate)/askedRelease"

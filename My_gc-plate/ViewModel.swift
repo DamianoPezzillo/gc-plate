@@ -370,6 +370,27 @@ class ViewModel {
             }
         }
         
+        func setCurrentCar(plate: String) {
+            // Assicurati che l'auto con la targa fornita esista nella lista delle auto dell'utente
+            guard let selectedCar = user.cars?.first(where: { $0.plate == plate }) else {
+                print("Car with plate \(plate) not found.")
+                return
+            }
+            
+            // Chiamata API per impostare l'auto come currentCar
+            api.setCurrentCar(userId: self.user.id, plate: plate) { result in
+                switch result {
+                case .success(let message):
+                    print("Successfully set current car: \(message)")
+                    // Imposta l'auto come currentCar
+                    self.user.currentCar = selectedCar
+                case .failure(let error):
+                    print("Failed to set current car: \(error.localizedDescription)")
+                }
+            }
+        }
+
+    
         // Funzione chiamata quando l'utente parcheggia in doppia fila
         func blockCar(blocked: String) {
             

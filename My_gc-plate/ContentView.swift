@@ -129,7 +129,7 @@ struct ContentView: View {
                     List(cars) { car in
                         
                         Button(action: {
-                            viewModel.user.currentCar = car
+                            viewModel.setCurrentCar(plate: car.plate)
                         }) {
                             HStack {
                                 Text(car.plate)
