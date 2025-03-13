@@ -145,7 +145,7 @@ struct ContentView: View {
             }
             
             // My Cars Section
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(spacing: 10) {
                 Text("🚙 My Cars")
                     .font(.title2)
                     .bold()

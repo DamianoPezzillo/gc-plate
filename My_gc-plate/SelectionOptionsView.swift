@@ -69,11 +69,6 @@ struct SelectionOptionsView: View {
             }
             
             Button(action: {
-                guard (viewModel.user.currentCar?.plate) != nil else {
-                    errorMessage = "Error: No current car selected."
-                    showError = true
-                    return
-                }
                 viewModel.blockCar(blocked: recognizedText) { result in
                     switch result {
                     case .success(let message):
