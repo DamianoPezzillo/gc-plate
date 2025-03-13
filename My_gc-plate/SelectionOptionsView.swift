@@ -15,6 +15,7 @@ struct SelectionOptionsView: View {
     @Binding var viewModel: ViewModel
     
     @State private var showError = false
+    @State private var errorTitle = ""
     @State private var errorMessage = ""
 
     var body: some View {
@@ -25,7 +26,18 @@ struct SelectionOptionsView: View {
                 .padding()
             
             Button(action: {
-                viewModel.registerCar(plate: recognizedText)
+                viewModel.registerCar(plate: recognizedText) { result in
+                    switch result {
+                    case .success(let message):
+                        print(message)
+                    case .failure(let error):
+                        self.errorTitle = "Car registration failed"
+                        self.errorMessage = error.localizedDescription
+                        print(error.localizedDescription)
+                        self.showError = true
+                    }
+                    
+                }
             }) {
                 Text("✅ This is my car")
                     .frame(maxWidth: .infinity)
@@ -36,12 +48,17 @@ struct SelectionOptionsView: View {
             }
             
             Button(action: {
-                guard let _ = viewModel.user.currentCar?.plate else {
-                    errorMessage = "Error: No current car selected."
-                    showError = true
-                    return
+                viewModel.reportBlock(blocker: recognizedText) { result in
+                    switch result {
+                    case .success(let message):
+                        print(message)
+                    case .failure(let error):
+                        self.errorTitle = "Block report failed"
+                        self.errorMessage = error.localizedDescription
+                        print(error.localizedDescription)
+                        self.showError = true
+                    }
                 }
-                viewModel.reportBlock(blocker: recognizedText)
             }) {
                 Text("🚧 Mark this car as blocker")
                     .frame(maxWidth: .infinity)
@@ -57,7 +74,17 @@ struct SelectionOptionsView: View {
                     showError = true
                     return
                 }
-                viewModel.blockCar(blocked: recognizedText)
+                viewModel.blockCar(blocked: recognizedText) { result in
+                    switch result {
+                    case .success(let message):
+                        print(message)
+                    case .failure(let error):
+                        self.errorTitle = "Block operation failed"
+                        self.errorMessage = error.localizedDescription
+                        print(error.localizedDescription)
+                        self.showError = true
+                    }
+                }
             }) {
                 Text("🚧 Mark my car as blocker")
                     .frame(maxWidth: .infinity)
@@ -82,6 +109,8 @@ struct SelectionOptionsView: View {
                 isPresented = false // Chiude l'intera view
             }
         } message: {
+            Text(errorTitle)
+                .font(.title3)
             Text(errorMessage)
         }
     }

@@ -9,6 +9,11 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var viewModel = ViewModel()
+    
+    // Variabili per l'alert
+    @State private var alertTitle: String = ""
+    @State private var alertMessage: String = ""
+    @State private var showAlert: Bool = false
 
     var body: some View {
         VStack(spacing: 20) {
@@ -38,7 +43,7 @@ struct ContentView: View {
                     .sheet(isPresented: $viewModel.isCurrentCarViewPresented) {
                         CurrentCarDetailView(car: currentCar, viewModel: viewModel)
                             .presentationDetents([.fraction(viewModel.user.currentCar?.status == .free ? 0.20 : 0.40)])
-                        }
+                    }
                     
                     // Notifica richiesta di rilascio
                     if currentCar.askedRelease {
@@ -73,13 +78,23 @@ struct ContentView: View {
                     if currentCar.status == .parked_blocker {
                         // Unpark button section
                         Button(action: {
-                            viewModel.unparkCar()
+                            viewModel.unparkCar { result in
+                                switch result {
+                                case .success(let message):
+                                    print(message)
+                                case .failure(let error):
+                                    self.alertTitle = "Error"
+                                    self.alertMessage = error.localizedDescription
+                                    print(error.localizedDescription)
+                                    self.showAlert = true
+                                }
+                                
+                            }
                         }) {
                             Text("Unpark car")
                                 .padding()
                                 .frame(maxWidth: .infinity)
                                 .background(Color.gray.opacity(0.2))
-                                // .foregroundColor(.white)
                                 .cornerRadius(10)
                         }
                     }
@@ -95,7 +110,6 @@ struct ContentView: View {
                                 .padding()
                                 .frame(maxWidth: .infinity)
                                 .background(Color.gray.opacity(0.2))
-                                // .foregroundColor(.white)
                                 .cornerRadius(10)
                         }
                         .sheet(isPresented: $viewModel.isTimePickerPresented) {
@@ -105,16 +119,26 @@ struct ContentView: View {
                         
                         // RequestRelease button section
                         Button(action: {
-                                        // Cambia stato della richiesta di rilascio
-                                        viewModel.requestRelease()
-                                    }) {
-                                        Text(currentCar.askedRelease == true ? "Cancel Release Request" : "Request Immediate Release")
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .foregroundColor(.red)
-                                            .background(Color.gray.opacity(0.2))
-                                            .cornerRadius(10)
-                                    }
+                            viewModel.requestRelease { result in
+                                switch result {
+                                case .success(let message):
+                                    print(message)
+                                case .failure(let error):
+                                    self.alertTitle = "Error"
+                                    self.alertMessage = error.localizedDescription
+                                    print(error.localizedDescription)
+                                    self.showAlert = true
+                                }
+                                
+                            }
+                        }) {
+                            Text(currentCar.askedRelease == true ? "Cancel Release Request" : "Request Immediate Release")
+                                .padding()
+                                .frame(maxWidth: .infinity)
+                                .foregroundColor(.red)
+                                .background(Color.gray.opacity(0.2))
+                                .cornerRadius(10)
+                        }
                     }
                 }
                 .padding()
@@ -129,7 +153,18 @@ struct ContentView: View {
                     List(cars) { car in
                         
                         Button(action: {
-                            viewModel.setCurrentCar(plate: car.plate)
+                            viewModel.setCurrentCar(plate: car.plate) { result in
+                                switch result {
+                                case .success(let message):
+                                    print(message)
+                                case .failure(let error):
+                                    self.alertTitle = "Error"
+                                    self.alertMessage = error.localizedDescription
+                                    print(error.localizedDescription)
+                                    self.showAlert = true
+                                }
+                                
+                            }
                         }) {
                             HStack {
                                 Text(car.plate)
@@ -140,10 +175,21 @@ struct ContentView: View {
                                 }
                                 Spacer()
                                 Button(action: {
-                                    viewModel.deleteCar(car: car)
+                                    viewModel.deleteCar(car: car) { result in
+                                        switch result {
+                                        case .success(let message):
+                                            print(message)
+                                        case .failure(let error):
+                                            self.alertTitle = "Error"
+                                            self.alertMessage = error.localizedDescription
+                                            print(error.localizedDescription)
+                                            self.showAlert = true
+                                        }
+                                        
+                                    }
                                 }) {
-                                        Image(systemName: "trash")
-                                            .foregroundColor(.red)
+                                    Image(systemName: "trash")
+                                        .foregroundColor(.red)
                                 }
                             }
                         }
@@ -156,9 +202,6 @@ struct ContentView: View {
                 
             }
 
-            
-            
-             
             // Camera Button
             Button(action: {
                 viewModel.isCameraViewPresented = true
@@ -181,11 +224,10 @@ struct ContentView: View {
             }
         }
         .padding()
-
+        .alert(isPresented: $showAlert) {
+            Alert(title: Text(alertTitle), message: Text(alertMessage), dismissButton: .default(Text("OK")))
+        }
     }
-    
-    
-    
 }
 
 #Preview {
