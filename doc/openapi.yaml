@@ -16,8 +16,7 @@ paths:
                 type: object
                 properties:
                   userId:
-                    type: integer
-                    example: 123456 # UUID del nuovo utente
+                    type: string # UUID del nuovo utente
         '500':
           description: Internal server error
           
@@ -301,8 +300,7 @@ components:
       type: object
       properties:
         userId:
-          type: integer
-          example: 123456
+          type: string
         cars:
           type: array
           items:

@@ -3,7 +3,7 @@ import Alamofire
 
 class API {
     static let shared = API()
-    let baseURL = "https://cdcca66d-d62f-4ed7-9f55-11b26531f8d4.mock.pstmn.io" // to be determined
+    let baseURL = "https://cbc2df26-2442-428d-8c5a-d98a671d2563.mock.pstmn.io" // to be determined
     
     func getUsers(completion: @escaping (Result<[User], Error>) -> Void) {
         let url = "\(baseURL)/users"
@@ -20,12 +20,12 @@ class API {
             }
     }
 
-    func createUser(completion: @escaping (Result<Int, Error>) -> Void) {
+    func createUser(completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users"
         
         AF.request(url, method: .post)
             .validate()
-            .responseDecodable(of: [String: Int].self) { response in
+            .responseDecodable(of: [String: String].self) { response in
                 switch response.result {
                 case .success(let data):
                     if let userId = data["userId"] {
@@ -39,7 +39,7 @@ class API {
             }
     }
     
-    func getUserCars(userId: Int, completion: @escaping (Result<[Car], Error>) -> Void) {
+    func getUserCars(userId: String, completion: @escaping (Result<[Car], Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/cars"
         
         AF.request(url, method: .get)
@@ -54,7 +54,7 @@ class API {
             }
     }
 
-    func registerCar(userId: Int, plate: String, completion: @escaping (Result<String, Error>) -> Void) {
+    func registerCar(userId: String, plate: String, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/cars"
         let parameters: [String: Any] = ["plate": plate]
         
@@ -74,7 +74,7 @@ class API {
             }
     }
     
-    func removeCar(userId: Int, plate: String, completion: @escaping (Result<String, Error>) -> Void) {
+    func removeCar(userId: String, plate: String, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/cars/\(plate)"
         
         AF.request(url, method: .delete)
@@ -93,7 +93,7 @@ class API {
             }
     }
     
-    func blockCar(userId: Int, plate: String, blockedPlate: String, completion: @escaping (Result<String, Error>) -> Void) {
+    func blockCar(userId: String, plate: String, blockedPlate: String, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/cars/\(plate)/blocking/\(blockedPlate)"
         
         AF.request(url, method: .put)
@@ -112,7 +112,7 @@ class API {
             }
     }
     
-    func getCurrentCar(userId: Int, completion: @escaping (Result<Car, Error>) -> Void) {
+    func getCurrentCar(userId: String, completion: @escaping (Result<Car, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/currentCar"
         
         AF.request(url, method: .get)
@@ -127,7 +127,7 @@ class API {
             }
     }
     
-    func setCurrentCar(userId: Int, plate: String, completion: @escaping (Result<String, Error>) -> Void) {
+    func setCurrentCar(userId: String, plate: String, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/currentCar"
         let parameters: [String: Any] = ["plate": plate]
         
@@ -147,7 +147,7 @@ class API {
             }
     }
     
-    func updateCarStatus(userId: Int, plate: String, status: CarStatus, completion: @escaping (Result<String, Error>) -> Void) {
+    func updateCarStatus(userId: String, plate: String, status: CarStatus, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/cars/\(plate)/status"
         let parameters: [String: Any] = ["status": status]
 
@@ -170,7 +170,7 @@ class API {
     }
 
     
-    func setAskedRelease(userId: Int, plate: String, askedRelease: Bool, completion: @escaping (Result<String, Error>) -> Void) {
+    func setAskedRelease(userId: String, plate: String, askedRelease: Bool, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/cars/\(plate)/askedRelease"
         let parameters: [String: Any] = ["askedRelease": askedRelease]
         
@@ -190,7 +190,7 @@ class API {
             }
     }
     
-    func setReleaseTime(userId: Int, plate: String, releaseTime: String, completion: @escaping (Result<String, Error>) -> Void) {
+    func setReleaseTime(userId: String, plate: String, releaseTime: String, completion: @escaping (Result<String, Error>) -> Void) {
         let url = "\(baseURL)/users/\(userId)/cars/\(plate)/releaseTime"
         let parameters: [String: Any] = ["releaseTime": releaseTime]
         

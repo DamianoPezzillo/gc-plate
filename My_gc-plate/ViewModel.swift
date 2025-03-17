@@ -11,7 +11,7 @@ import CoreGraphics
 import UIKit
 
 struct User: Identifiable, Decodable {
-    var id: Int
+    var id: String
     var cars: [Car]?
     var currentCar: Car?
 }
@@ -47,15 +47,75 @@ class ViewModel {
     
     let licensePlatePattern = "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
     
+    /*
     var user: User = User(id: 0, cars: [
         Car(plate: "GC333ZZ", status: .free),
         Car(plate: "TC3100ZZ", status: .parked_blocker, blocking: "BLOCKED1"),
         Car(plate: "AC3101ZZ", status: .free),
         Car(plate: "DD113ZZ", status: . parked_blocked)])
-    
-    
-    
+    */
+    var user: User
+
     private let cameraManager = CameraManager()
+    
+    init() {
+        self.user = User(id: "") // Temporaneamente inizializzato con una stringa vuota
+        let deviceId = getOrCreateDeviceId()
+        
+        // Solo quando il deviceId è stato recuperato o creato, procedi con l'aggiornamento dell'utente
+        if !deviceId.isEmpty {
+            self.user.id = deviceId // Imposta l'ID dell'utente
+            
+            // Carica i dati dell'utente
+            api.getUserCars(userId: deviceId) { result in
+                switch result {
+                case .success(let cars):
+                    self.user.cars = cars
+                case .failure(let failure):
+                    print("Failed to load registered cars: \(failure.localizedDescription)")
+                }
+            }
+            
+            api.getCurrentCar(userId: deviceId) { result in
+                switch result {
+                case .success(let car):
+                    self.user.currentCar = car
+                case .failure(let failure):
+                    print("Failed to load current car: \(failure.localizedDescription)")
+                }
+            }
+        } else {
+            print("Error: Device ID could not be created.")
+        }
+    }
+    
+    // Recupera o genera un nuovo device ID
+    private func getOrCreateDeviceId() -> String {
+        let key = "device_id"
+        
+        // Controlla se esiste un deviceId salvato
+        if let savedId = UserDefaults.standard.string(forKey: key) {
+            return savedId
+        } else {
+            // Se non esiste, crea un nuovo deviceId e salvalo in UserDefaults
+            api.createUser { result in
+                switch result {
+                case .success(let newId):
+                    UserDefaults.standard.set(newId, forKey: key)
+                case .failure(let failure):
+                    print("Failed to create user: \(failure.localizedDescription)")
+                }
+            }
+            
+            // Riprova a ottenere l'ID
+            if let savedId = UserDefaults.standard.string(forKey: key) {
+                return savedId
+            } else {
+                print("Registration failed, try closing and reopening the app.")
+                return "" // Restituisci una stringa vuota nel caso di errore
+            }
+        }
+    }
     
     func handleCameraPreviews() async {
         print("Entering handleCameraPreviews")
@@ -404,7 +464,6 @@ class ViewModel {
             }
         }
     }
-
         
 }
 
