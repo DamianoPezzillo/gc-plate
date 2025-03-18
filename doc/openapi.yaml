@@ -327,7 +327,16 @@ components:
           type: string
           format: time
           description: "Planned release time (HH:MM format)"
-          example: "14:30"   
+          example: "14:30"
+        blockingAskedRelease:
+          type: boolean
+          description: "Indicates if the blocked car has requested immediate release"
+          example: false
+        blockingReleaseTime:
+          type: string
+          format: time
+          description: "Blocked car planned release time"
+          example: "14:30"
 
     CarStatus:
       title: CarStatus

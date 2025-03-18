@@ -20,9 +20,11 @@ struct Car: Identifiable, Decodable {
     var id: String { plate } // Usa plate come identificatore univoco
     let plate: String
     var status: CarStatus = .free
-    var blocking: String?
     var askedRelease: Bool = false
     var releaseTime: Date?
+    var blocking: String?
+    var blockingAskedRelease: Bool = false // Se l'auto che sto bloccando ha chiesto il rilascio
+    var blockingReleaseTime: Date? // Tempo di richiesta di rilascio (se presente)
 }
 
 enum CarStatus: String, Decodable {
@@ -55,12 +57,17 @@ class ViewModel {
         Car(plate: "DD113ZZ", status: . parked_blocked)])
     */
     var user: User
+    
+    var webSocketManager: WebSocketManager
 
     private let cameraManager = CameraManager()
     
+    
     init() {
         self.user = User(id: "") // Temporaneamente inizializzato con una stringa vuota
-        let deviceId = getOrCreateDeviceId()
+        self.webSocketManager = WebSocketManager()
+        // let deviceId = getOrCreateDeviceId()
+        let deviceId = "0"
         
         // Solo quando il deviceId è stato recuperato o creato, procedi con l'aggiornamento dell'utente
         if !deviceId.isEmpty {
@@ -84,9 +91,18 @@ class ViewModel {
                     print("Failed to load current car: \(failure.localizedDescription)")
                 }
             }
+            
+            // Avvia la connessione WebSocket quando il ViewModel viene creato
+            // webSocketManager.connect()
+            
         } else {
             print("Error: Device ID could not be created.")
         }
+    }
+    
+    deinit {
+        // Disconnessione WebSocket quando il ViewModel viene deallocato
+        // webSocketManager.disconnect()
     }
     
     // Recupera o genera un nuovo device ID
@@ -307,6 +323,8 @@ class ViewModel {
             case .success:
                 if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
                     self.user.cars?[index].blocking = nil
+                    self.user.cars?[index].blockingReleaseTime = nil
+                    self.user.cars?[index].blockingAskedRelease = false
                     self.user.cars?[index].status = .free
                     self.user.currentCar = self.user.cars?[index]
                 }

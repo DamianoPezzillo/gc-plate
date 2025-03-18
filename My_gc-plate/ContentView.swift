@@ -45,26 +45,55 @@ struct ContentView: View {
                             .presentationDetents([.fraction(viewModel.user.currentCar?.status == .free ? 0.20 : 0.40)])
                     }
                     
-                    // Notifica richiesta di rilascio
-                    if currentCar.askedRelease {
-                        Text(currentCar.status == .parked_blocked ? "✅ Release request sent successfully!" : "⚠️ The blocked car requested immediate release!")
-                            .foregroundColor(currentCar.status == .parked_blocked ? .green : .orange)
+                    // Notifica richiesta di rilascio (lato bloccato)
+                    if currentCar.status == .parked_blocked && currentCar.askedRelease {
+                        Text("✅ Release request sent successfully!")
+                            .foregroundColor(.green)
                             .padding()
                             .frame(maxWidth: .infinity)
-                            .background(currentCar.status == .parked_blocked ? Color.green.opacity(0.2) : Color.orange.opacity(0.2))
+                            .background(Color.green.opacity(0.2))
                             .cornerRadius(10)
                             .lineLimit(nil)
                             .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.center)
                     }
                     
-                    // ✅ Notifica di successo dopo aver settato un release time
-                    if (currentCar.releaseTime != nil) {
+                    //Notifica richiesta rilascio (lato bloccante)
+                    if currentCar.status == .parked_blocker && currentCar.blockingAskedRelease {
+                        Text("⚠️ The blocked car requested immediate release!")
+                            .foregroundColor(.orange)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .background(Color.orange.opacity(0.2))
+                            .cornerRadius(10)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.center)
+                    }
+                    
+                    // Notifica settating del release time (lato bloccato)
+                    if (currentCar.status == .parked_blocked && currentCar.releaseTime != nil) {
                         VStack {
                             Text("✅ Release Time Set!")
                                 .bold()
                                 .foregroundColor(.green)
                             Text("The car will be released by: \(viewModel.formattedDate(currentCar.releaseTime!))")
+                                .font(.subheadline)
+                                .foregroundColor(.gray)
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(Color.green.opacity(0.2))
+                        .cornerRadius(10)
+                    }
+                    
+                    // Notifica settating del release time (lato bloccante)
+                    if (currentCar.status == .parked_blocker && currentCar.blockingReleaseTime != nil) {
+                        VStack {
+                            Text("⚠️ Blocked car has set a Release Time")
+                                .bold()
+                                .foregroundColor(.orange)
+                            Text("The car must be released by: \(viewModel.formattedDate(currentCar.blockingReleaseTime!))")
                                 .font(.subheadline)
                                 .foregroundColor(.gray)
                         }

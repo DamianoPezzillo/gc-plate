@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		7F2547122D70A23600DA43B8 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2547112D70A23600DA43B8 /* API.swift */; };
 		7F3E38B42D5F8011003B99DE /* TimePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3E38B32D5F8011003B99DE /* TimePickerView.swift */; };
+		7F50A72B2D897EFA0038A781 /* WebSocketManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F50A72A2D897EFA0038A781 /* WebSocketManager.swift */; };
 		7FBDD2AB2D5A0CFA008A5A49 /* SelectionOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */; };
 		7FBDD2AD2D5A1D96008A5A49 /* CurrentCarDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */; };
 		7FCA2F362D807C910020CDC0 /* doc in Resources */ = {isa = PBXBuildFile; fileRef = 7FCA2F352D807C910020CDC0 /* doc */; };
@@ -50,6 +51,7 @@
 		73B251BBE9963D37AFFC5B38 /* Pods-My_gc-plate.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-My_gc-plate.debug.xcconfig"; path = "Target Support Files/Pods-My_gc-plate/Pods-My_gc-plate.debug.xcconfig"; sourceTree = "<group>"; };
 		7F2547112D70A23600DA43B8 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
 		7F3E38B32D5F8011003B99DE /* TimePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimePickerView.swift; sourceTree = "<group>"; };
+		7F50A72A2D897EFA0038A781 /* WebSocketManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSocketManager.swift; sourceTree = "<group>"; };
 		7FBDD2AA2D5A0CFA008A5A49 /* SelectionOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionOptionsView.swift; sourceTree = "<group>"; };
 		7FBDD2AC2D5A1D96008A5A49 /* CurrentCarDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentCarDetailView.swift; sourceTree = "<group>"; };
 		7FCA2F352D807C910020CDC0 /* doc */ = {isa = PBXFileReference; lastKnownFileType = folder; path = doc; sourceTree = "<group>"; };
@@ -153,6 +155,7 @@
 				7FDE2A772D562CD5004416F2 /* ViewModel.swift */,
 				7FDE2A752D562CC4004416F2 /* YOLO.swift */,
 				7FDE2A732D562C9E004416F2 /* ContentView.swift */,
+				7F50A72A2D897EFA0038A781 /* WebSocketManager.swift */,
 				7FDE2A4D2D562A8A004416F2 /* Assets.xcassets */,
 				7FDE2A4F2D562A8A004416F2 /* Preview Content */,
 			);
@@ -371,6 +374,7 @@
 				7F3E38B42D5F8011003B99DE /* TimePickerView.swift in Sources */,
 				7FBDD2AD2D5A1D96008A5A49 /* CurrentCarDetailView.swift in Sources */,
 				7FBDD2AB2D5A0CFA008A5A49 /* SelectionOptionsView.swift in Sources */,
+				7F50A72B2D897EFA0038A781 /* WebSocketManager.swift in Sources */,
 				7FDE2A7E2D562D07004416F2 /* CameraManager.swift in Sources */,
 				7F2547122D70A23600DA43B8 /* API.swift in Sources */,
 				7FDE2A742D562C9E004416F2 /* ContentView.swift in Sources */,
