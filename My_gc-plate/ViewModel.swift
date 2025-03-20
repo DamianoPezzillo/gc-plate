@@ -58,14 +58,17 @@ class ViewModel {
     */
     var user: User
     
-    var webSocketManager: WebSocketManager
+    //var webSocketManager: WebSocketManager
 
     private let cameraManager = CameraManager()
     
     
     init() {
         self.user = User(id: "") // Temporaneamente inizializzato con una stringa vuota
-        self.webSocketManager = WebSocketManager()
+        //self.webSocketManager = WebSocketManager(urlString: "")
+        //self.webSocketManager.onEventReceived = { [weak self] event in
+        //    self?.handleEvent(event: event)
+        //}
         // let deviceId = getOrCreateDeviceId()
         let deviceId = "0"
         
@@ -103,6 +106,37 @@ class ViewModel {
     deinit {
         // Disconnessione WebSocket quando il ViewModel viene deallocato
         // webSocketManager.disconnect()
+    }
+    
+    private func handleEvent(event: Event) {
+        switch event.type {
+        case .blockedByUserB:
+            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.carId}) {
+                self.user.cars?[index].status = .parked_blocked
+                // user.currentCar = user.cars?[index]
+            }
+        case .blockUserB:
+            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.carId}) {
+                self.user.cars?[index].status = .parked_blocker
+                self.user.cars?[index].blocking = event.blockingUserId
+                // user.currentCar = user.cars?[index]
+            }
+        case .unblockedByUserB:
+            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.carId}) {
+                self.user.cars?[index].status = .free
+                // user.currentCar = user.cars?[index]
+            }
+        case .releaseRequestedByUserB:
+            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.carId}) {
+                self.user.cars?[index].blockingAskedRelease.toggle()
+                // user.currentCar = user.cars?[index]
+            }
+        case .releaseTimeSetByUserB:
+            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.carId}) {
+                self.user.cars?[index].blockingReleaseTime = event.releaseTime
+                // user.currentCar = user.cars?[index]
+            }
+        }
     }
     
     // Recupera o genera un nuovo device ID

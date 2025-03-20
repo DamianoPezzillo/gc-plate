@@ -342,8 +342,8 @@ components:
       title: CarStatus
       description: "Indicates the current status of the car"
       type: string
-      enum: ["parked", "active", "blocked"]
-      example: "parked"
+      enum: ["parked_blocked", "free", "parked_blocker"]
+      example: "parked_blocked"
 
     PlateString:
       title: PlateString
