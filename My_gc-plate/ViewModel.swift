@@ -28,9 +28,9 @@ struct Car: Identifiable, Decodable {
 }
 
 enum CarStatus: String, Decodable {
-    case parked_blocker = "Blocking a car"
-    case parked_blocked = "Blocked by a car"
-    case free = "Free"
+    case parked_blocker
+    case parked_blocked
+    case free
 }
 
 @Observable
@@ -69,8 +69,7 @@ class ViewModel {
         //self.webSocketManager.onEventReceived = { [weak self] event in
         //    self?.handleEvent(event: event)
         //}
-        // let deviceId = getOrCreateDeviceId()
-        let deviceId = "0"
+        let deviceId = getOrCreateDeviceId()
         
         // Solo quando il deviceId è stato recuperato o creato, procedi con l'aggiornamento dell'utente
         if !deviceId.isEmpty {
@@ -111,7 +110,7 @@ class ViewModel {
     private func handleEvent(event: Event) {
         switch event.type {
         case .blockedByUserB:
-            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.carId}) {
+            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.blockingUserId}) {
                 self.user.cars?[index].status = .parked_blocked
                 // user.currentCar = user.cars?[index]
             }
@@ -122,7 +121,7 @@ class ViewModel {
                 // user.currentCar = user.cars?[index]
             }
         case .unblockedByUserB:
-            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.carId}) {
+            if let index = self.user.cars?.firstIndex(where: {$0.plate == event.blockingUserId}) {
                 self.user.cars?[index].status = .free
                 // user.currentCar = user.cars?[index]
             }
@@ -145,12 +144,14 @@ class ViewModel {
         
         // Controlla se esiste un deviceId salvato
         if let savedId = UserDefaults.standard.string(forKey: key) {
+            print("saved id retrieved: \(savedId)")
             return savedId
         } else {
             // Se non esiste, crea un nuovo deviceId e salvalo in UserDefaults
             api.createUser { result in
                 switch result {
                 case .success(let newId):
+                    print("new id created: \(newId)")
                     UserDefaults.standard.set(newId, forKey: key)
                 case .failure(let failure):
                     print("Failed to create user: \(failure.localizedDescription)")

@@ -31,7 +31,8 @@ struct ContentView: View {
                         VStack {
                             Text("Plate: \(currentCar.plate)")
                                 .font(.headline)
-                            Text("Status: \(currentCar.status.rawValue)")
+                            
+                            Text("Status: \(getStatusText(status: currentCar.status))")
                                 .font(.subheadline)
                                 .foregroundColor(.gray)
                         }
@@ -257,6 +258,18 @@ struct ContentView: View {
             Alert(title: Text(alertTitle), message: Text(alertMessage), dismissButton: .default(Text("OK")))
         }
     }
+    
+    func getStatusText(status: CarStatus) -> String {
+        switch status {
+        case .free:
+            return "free to go"
+        case .parked_blocked:
+            return "blocked by a car"
+        case .parked_blocker:
+            return "blocking a car"
+        }
+    }
+    
 }
 
 #Preview {

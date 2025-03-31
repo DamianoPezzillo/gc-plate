@@ -9,7 +9,7 @@ import Foundation
 
 enum EventType: String, Decodable {
     case blockedByUserB
-    case blockUserB
+    case blockUserB // quando un altro utente segnala che sta venendo bloccato da te
     case unblockedByUserB
     case releaseRequestedByUserB
     case releaseTimeSetByUserB

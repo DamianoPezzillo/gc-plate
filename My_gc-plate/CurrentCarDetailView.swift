@@ -19,7 +19,7 @@ struct CurrentCarDetailView: View {
             List {
                 Section(header: Text("Car Details")) {
                     InfoRow(label: "Plate", value: car.plate)
-                    InfoRow(label: "Status", value: car.status.rawValue)
+                    InfoRow(label: "Status", value: getStatusText(status: car.status))
                 }
                 
                 // Se la macchina è un bloccante
@@ -49,6 +49,18 @@ struct CurrentCarDetailView: View {
         }
         .frame(maxHeight: .infinity) // Imposta un'altezza massima per la view
     }
+    
+    func getStatusText(status: CarStatus) -> String {
+        switch status {
+        case .free:
+            return "free to go"
+        case .parked_blocked:
+            return "blocked by a car"
+        case .parked_blocker:
+            return "blocking a car"
+        }
+    }
+    
 }
 
 

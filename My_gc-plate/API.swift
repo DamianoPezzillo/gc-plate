@@ -3,7 +3,7 @@ import Alamofire
 
 class API {
     static let shared = API()
-    let baseURL = "https://60b0ccc6-9ed1-4c20-ab0b-e80b6e451f97.mock.pstmn.io" // to be determined
+    let baseURL = "https://1b45a8f5-aa7c-44d2-8245-f99845821c7f.mock.pstmn.io" // to be determined
     
     func getUsers(completion: @escaping (Result<[User], Error>) -> Void) {
         let url = "\(baseURL)/users"
