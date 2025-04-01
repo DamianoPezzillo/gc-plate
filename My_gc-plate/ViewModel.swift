@@ -58,17 +58,17 @@ class ViewModel {
     */
     var user: User
     
-    //var webSocketManager: WebSocketManager
+    var webSocketManager: WebSocketManager
 
     private let cameraManager = CameraManager()
     
     
     init() {
         self.user = User(id: "") // Temporaneamente inizializzato con una stringa vuota
-        //self.webSocketManager = WebSocketManager(urlString: "")
-        //self.webSocketManager.onEventReceived = { [weak self] event in
-        //    self?.handleEvent(event: event)
-        //}
+        self.webSocketManager = WebSocketManager(urlString: "")
+        self.webSocketManager.onEventReceived = { [weak self] event in
+            self?.handleEvent(event: event)
+        }
         let deviceId = getOrCreateDeviceId()
         
         // Solo quando il deviceId è stato recuperato o creato, procedi con l'aggiornamento dell'utente
@@ -95,7 +95,7 @@ class ViewModel {
             }
             
             // Avvia la connessione WebSocket quando il ViewModel viene creato
-            // webSocketManager.connect()
+            webSocketManager.connect()
             
         } else {
             print("Error: Device ID could not be created.")
@@ -104,7 +104,7 @@ class ViewModel {
     
     deinit {
         // Disconnessione WebSocket quando il ViewModel viene deallocato
-        // webSocketManager.disconnect()
+        webSocketManager.disconnect()
     }
     
     private func handleEvent(event: Event) {
