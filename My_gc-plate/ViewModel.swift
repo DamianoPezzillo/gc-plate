@@ -43,26 +43,26 @@ class ViewModel {
     
     var recognizedText: String = ""
     var isCameraViewPresented = false
-    var isSelectionViewPresented = false
+    var isSelectionViewPresented = true
     var isCurrentCarViewPresented = false
     var isTimePickerPresented = false
     
     let licensePlatePattern = "^[A-Z]{2}[0-9]{3}[A-Z]{2}$"
     
-    /*
-    var user: User = User(id: 0, cars: [
+    
+    var user: User = User(id: "0", cars: [
         Car(plate: "GC333ZZ", status: .free),
-        Car(plate: "TC3100ZZ", status: .parked_blocker, blocking: "BLOCKED1"),
+        Car(plate: "TC3100ZZ", status: .parked_blocker, blocking: "BLOCKED1", blockingAskedRelease: true),
         Car(plate: "AC3101ZZ", status: .free),
         Car(plate: "DD113ZZ", status: . parked_blocked)])
-    */
+    /*
     var user: User
     
     var webSocketManager: WebSocketManager
-
+     */
     private let cameraManager = CameraManager()
     
-    
+    /*
     init() {
         self.user = User(id: "") // Temporaneamente inizializzato con una stringa vuota
         self.webSocketManager = WebSocketManager(urlString: "")
@@ -106,6 +106,7 @@ class ViewModel {
         // Disconnessione WebSocket quando il ViewModel viene deallocato
         webSocketManager.disconnect()
     }
+    */
     
     private func handleEvent(event: Event) {
         switch event.type {
@@ -352,7 +353,7 @@ class ViewModel {
             completion(.failure(NSError(domain: "ViewModelError", code: 1, userInfo: [NSLocalizedDescriptionKey: "No current car selected or current car is not blocking another car"])))
             return
         }
-        
+        /*
         self.api.blockCar(userId: self.user.id, plate: currentCar.plate, blockedPlate: "") { blockResult in
             switch blockResult {
             case .success:
@@ -368,6 +369,14 @@ class ViewModel {
                 completion(.failure(error))
             }
         }
+         */
+        if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+            self.user.cars?[index].blocking = nil
+            self.user.cars?[index].blockingReleaseTime = nil
+            self.user.cars?[index].blockingAskedRelease = false
+            self.user.cars?[index].status = .free
+            self.user.currentCar = self.user.cars?[index]
+        }
     }
 
     func formattedDate(_ date: Date) -> String {
@@ -381,7 +390,7 @@ class ViewModel {
             completion(.failure(NSError(domain: "ViewModelError", code: 2, userInfo: [NSLocalizedDescriptionKey: "No blocking relationship found for this car"])))
             return
         }
-        
+        /*
         api.setReleaseTime(userId: user.id, plate: currentCar.plate, releaseTime: formattedDate(releaseTime)) { result in
             switch result {
             case .success(let message):
@@ -394,6 +403,11 @@ class ViewModel {
                 completion(.failure(error))
             }
         }
+         */
+        if let index = self.user.cars?.firstIndex(where: { $0.plate == self.user.currentCar?.plate }) {
+            self.user.cars?[index].releaseTime = releaseTime
+            self.user.currentCar = self.user.cars?[index]
+        }
     }
 
     func requestRelease(completion: @escaping (Result<String, Error>) -> Void) {
@@ -403,7 +417,7 @@ class ViewModel {
         }
         
         let askedRelease = !currentCar.askedRelease
-        
+        /*
         api.setAskedRelease(userId: user.id, plate: currentCar.plate, askedRelease: askedRelease) { result in
             switch result {
             case .success(let message):
@@ -416,6 +430,11 @@ class ViewModel {
                 completion(.failure(error))
             }
         }
+         */
+        if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+            self.user.cars?[index].askedRelease = askedRelease
+            self.user.currentCar = self.user.cars?[index]
+        }
     }
 
     func deleteCar(car: Car, completion: @escaping (Result<String, Error>) -> Void) {
@@ -423,7 +442,7 @@ class ViewModel {
             completion(.failure(NSError(domain: "ViewModelError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Car not found in user's cars list"])))
             return
         }
-        
+        /*
         api.removeCar(userId: user.id, plate: car.plate) { result in
             switch result {
             case .success(let message):
@@ -436,9 +455,15 @@ class ViewModel {
                 completion(.failure(error))
             }
         }
+         */
+        self.user.cars?.remove(at: index)
+        if self.user.currentCar?.plate == car.plate {
+            self.user.currentCar = nil
+        }
     }
 
     func registerCar(plate: String, completion: @escaping (Result<String, Error>) -> Void) {
+        /*
         self.api.registerCar(userId: self.user.id, plate: plate) { result in
             switch result {
             case .success:
@@ -458,6 +483,17 @@ class ViewModel {
                 completion(.failure(error))
             }
         }
+         */
+        if self.user.cars != nil {
+            var cars = self.user.cars
+            cars?.append(Car(plate: plate, status: .free))
+            self.user.cars = cars
+        } else {
+            let newCar = Car(plate: plate, status: .free)
+            let cars = [newCar]
+            self.user.cars = cars
+            self.user.currentCar = newCar
+        }
     }
 
     func setCurrentCar(plate: String, completion: @escaping (Result<String, Error>) -> Void) {
@@ -465,7 +501,7 @@ class ViewModel {
             completion(.failure(NSError(domain: "ViewModelError", code: 5, userInfo: [NSLocalizedDescriptionKey: "Car with plate \(plate) not found"])))
             return
         }
-        
+        /*
         api.setCurrentCar(userId: self.user.id, plate: plate) { result in
             switch result {
             case .success(let message):
@@ -475,6 +511,8 @@ class ViewModel {
                 completion(.failure(error))
             }
         }
+         */
+        self.user.currentCar = selectedCar
     }
 
     func blockCar(blocked: String, completion: @escaping (Result<String, Error>) -> Void) {
@@ -482,7 +520,7 @@ class ViewModel {
             completion(.failure(NSError(domain: "ViewModelError", code: 6, userInfo: [NSLocalizedDescriptionKey: "Blocking relationship already present for this car"])))
             return
         }
-        
+        /*
         api.blockCar(userId: user.id, plate: currentCar.plate, blockedPlate: blocked) { result in
             switch result {
             case .success(let successString):
@@ -496,6 +534,12 @@ class ViewModel {
                 completion(.failure(error))
             }
         }
+        */
+        if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+            self.user.cars?[index].blocking = blocked
+            self.user.cars?[index].status = .parked_blocker
+            self.user.currentCar = self.user.cars?[index]
+        }
     }
 
     func reportBlock(blocker: String, completion: @escaping (Result<String, Error>) -> Void) {
@@ -503,7 +547,7 @@ class ViewModel {
             completion(.failure(NSError(domain: "ViewModelError", code: 7, userInfo: [NSLocalizedDescriptionKey: "Blocking relationship already present for this car"])))
             return
         }
-
+        /*
         api.blockCar(userId: user.id, plate: currentCar.plate, blockedPlate: blocker) { result in
             switch result {
             case .success(let successString):
@@ -515,6 +559,11 @@ class ViewModel {
             case .failure(let error):
                 completion(.failure(error))
             }
+        }
+         */
+        if let index = self.user.cars?.firstIndex(where: { $0.plate == currentCar.plate }) {
+            self.user.cars?[index].status = .parked_blocked
+            self.user.currentCar = self.user.cars?[index]
         }
     }
         
