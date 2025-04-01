@@ -41,9 +41,9 @@ class ViewModel {
     var currentFrame: CGImage?
     var boundingBox: CGRect?
     
-    var recognizedText: String = ""
+    var recognizedText: String = "FH555SV"
     var isCameraViewPresented = false
-    var isSelectionViewPresented = true
+    var isSelectionViewPresented = false
     var isCurrentCarViewPresented = false
     var isTimePickerPresented = false
     
@@ -55,6 +55,7 @@ class ViewModel {
         Car(plate: "TC3100ZZ", status: .parked_blocker, blocking: "BLOCKED1", blockingAskedRelease: true),
         Car(plate: "AC3101ZZ", status: .free),
         Car(plate: "DD113ZZ", status: . parked_blocked)])
+     
     /*
     var user: User
     

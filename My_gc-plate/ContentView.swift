@@ -180,50 +180,63 @@ struct ContentView: View {
                     .font(.title2)
                     .bold()
                 if let cars = viewModel.user.cars {
-                    List(cars) { car in
-                        
-                        Button(action: {
-                            viewModel.setCurrentCar(plate: car.plate) { result in
-                                switch result {
-                                case .success(let message):
-                                    print(message)
-                                case .failure(let error):
-                                    self.alertTitle = "Error"
-                                    self.alertMessage = error.localizedDescription
-                                    print(error.localizedDescription)
-                                    self.showAlert = true
-                                }
-                                
-                            }
-                        }) {
-                            HStack {
-                                Text(car.plate)
-                                Spacer()
-                                if viewModel.user.currentCar?.plate == car.plate {
-                                    Text("✔️ Selected")
-                                        .foregroundColor(.green)
-                                }
-                                Spacer()
-                                Button(action: {
-                                    viewModel.deleteCar(car: car) { result in
-                                        switch result {
-                                        case .success(let message):
-                                            print(message)
-                                        case .failure(let error):
-                                            self.alertTitle = "Error"
-                                            self.alertMessage = error.localizedDescription
-                                            print(error.localizedDescription)
-                                            self.showAlert = true
-                                        }
-                                        
+                    List(0...cars.count, id: \.self) { index in
+                        if index < cars.count {
+                            let car = cars[index]
+                            Button(action: {
+                                viewModel.setCurrentCar(plate: car.plate) { result in
+                                    switch result {
+                                    case .success(let message):
+                                        print(message)
+                                    case .failure(let error):
+                                        self.alertTitle = "Error"
+                                        self.alertMessage = error.localizedDescription
+                                        print(error.localizedDescription)
+                                        self.showAlert = true
                                     }
-                                }) {
-                                    Image(systemName: "trash")
-                                        .foregroundColor(.red)
                                 }
+                            }) {
+                                HStack {
+                                    Text(car.plate)
+                                    Spacer()
+                                    if viewModel.user.currentCar?.plate == car.plate {
+                                        Text("✔️ Selected")
+                                            .foregroundColor(.green)
+                                    }
+                                    Spacer()
+                                    Button(action: {
+                                        viewModel.deleteCar(car: car) { result in
+                                            switch result {
+                                            case .success(let message):
+                                                print(message)
+                                            case .failure(let error):
+                                                self.alertTitle = "Error"
+                                                self.alertMessage = error.localizedDescription
+                                                print(error.localizedDescription)
+                                                self.showAlert = true
+                                            }
+                                        }
+                                    }) {
+                                        Image(systemName: "trash")
+                                            .foregroundColor(.red)
+                                    }
+                                }
+                            }
+                        } else {
+                            // **Bottone "Add Car" come ultimo elemento della lista**
+                            Button(action: {
+                                
+                            }) {
+                                HStack {
+                                    Image(systemName: "plus.circle.fill")
+                                        .foregroundColor(.blue)
+                                    Text("Add Car")
+                                        .foregroundColor(.blue)
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .leastNormalMagnitude)
+                                .padding()
                             }
                         }
-
                     }
                     .frame(maxWidth: .infinity)
                     .background(Color.gray.opacity(0.2))
@@ -232,17 +245,17 @@ struct ContentView: View {
                 
             }
 
-            // Camera Button
+            // Report Block Button (ex Open Camera)
             Button(action: {
                 viewModel.isCameraViewPresented = true
                 Task {
                     await viewModel.handleCameraPreviews()
                 }
             }) {
-                Text("📸 Open Camera")
+                Text("🚨 Report Block")
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.blue)
+                    .background(Color.red) 
                     .foregroundColor(.white)
                     .cornerRadius(10)
             }
