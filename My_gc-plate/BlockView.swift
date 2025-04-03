@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct SelectionOptionsView: View {
+struct BlockView: View {
     @Binding var isPresented: Bool
     @Binding var recognizedText: String
     @Binding var viewModel: ViewModel
@@ -22,7 +22,7 @@ struct SelectionOptionsView: View {
             }
             .padding()
             
-            Text("What role does this car play?")
+            Text("What is the role of this car?")
                 .font(.title2)
                 .bold()
                 .padding(.bottom, 10)
@@ -31,12 +31,14 @@ struct SelectionOptionsView: View {
                 viewModel.blockCar(blocked: recognizedText) { result in
                     handleResult(result, errorTitle: "Block operation failed")
                 }
+                
             }
             
             CustomButton(title: "Blocker", icon: "exclamationmark.triangle.fill", color: .orange) {
                 viewModel.reportBlock(blocker: recognizedText) { result in
                     handleResult(result, errorTitle: "Block report failed")
                 }
+
             }
             
         }
@@ -55,6 +57,7 @@ struct SelectionOptionsView: View {
         switch result {
         case .success(let message):
             print(message)
+            viewModel.isBlockViewPresented = false
         case .failure(let error):
             self.errorTitle = errorTitle
             self.errorMessage = error.localizedDescription

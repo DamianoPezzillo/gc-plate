@@ -225,7 +225,11 @@ struct ContentView: View {
                         } else {
                             // **Bottone "Add Car" come ultimo elemento della lista**
                             Button(action: {
-                                
+                                viewModel.isAddingCar = true
+                                viewModel.isCameraViewPresented = true
+                                Task {
+                                    await viewModel.handleCameraPreviews()
+                                }
                             }) {
                                 HStack {
                                     Image(systemName: "plus.circle.fill")
@@ -235,6 +239,10 @@ struct ContentView: View {
                                 }
                                 .frame(maxWidth: .infinity, maxHeight: .leastNormalMagnitude)
                                 .padding()
+                            }
+                            .sheet(isPresented: $viewModel.isRegistrationViewPresented) {
+                                RegisteringView(isPresented: $viewModel.isRegistrationViewPresented, recognizedText: $viewModel.recognizedText, viewModel: $viewModel)
+                                    .presentationDetents([.fraction(0.50)])
                             }
                         }
                     }
@@ -246,24 +254,18 @@ struct ContentView: View {
             }
 
             // Report Block Button (ex Open Camera)
-            Button(action: {
-                viewModel.isCameraViewPresented = true
-                Task {
-                    await viewModel.handleCameraPreviews()
-                }
-            }) {
-                Text("🚨 Report Block")
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.blue) 
-                    .foregroundColor(.white)
-                    .cornerRadius(10)
-            }
+            CustomButton(title: "Report Block", icon: "exclamationmark.triangle.fill", color: .blue) {
+                            viewModel.isAddingCar = false
+                            viewModel.isCameraViewPresented = true
+                            Task {
+                                await viewModel.handleCameraPreviews()
+                            }
+                        }
             .sheet(isPresented: $viewModel.isCameraViewPresented) {
                 CameraView(isPresented: $viewModel.isCameraViewPresented, recognizedText: $viewModel.recognizedText, image: $viewModel.currentFrame)
             }
-            .sheet(isPresented: $viewModel.isSelectionViewPresented) {
-                SelectionOptionsView(isPresented: $viewModel.isSelectionViewPresented, recognizedText: $viewModel.recognizedText, viewModel: $viewModel)
+            .sheet(isPresented: $viewModel.isBlockViewPresented) {
+                BlockView(isPresented: $viewModel.isBlockViewPresented, recognizedText: $viewModel.recognizedText, viewModel: $viewModel)
                     .presentationDetents([.fraction(0.50)])
             }
         }

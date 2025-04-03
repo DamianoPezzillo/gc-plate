@@ -43,7 +43,9 @@ class ViewModel {
     
     var recognizedText: String = "FH555SV"
     var isCameraViewPresented = false
-    var isSelectionViewPresented = true
+    var isAddingCar = false
+    var isRegistrationViewPresented = false
+    var isBlockViewPresented = false
     var isCurrentCarViewPresented = false
     var isTimePickerPresented = false
     
@@ -61,7 +63,7 @@ class ViewModel {
     
     var webSocketManager: WebSocketManager
      */
-    private let cameraManager = CameraManager()
+    private var cameraManager = CameraManager()
     
     /*
     init() {
@@ -177,6 +179,7 @@ class ViewModel {
         var frameCounter = 0 // Frame skipping for efficiency
         
         for await image in cameraManager.previewStream {
+            
             frameCounter += 1
             
             await MainActor.run {
@@ -248,7 +251,15 @@ class ViewModel {
                             Task { @MainActor in
                                 self.recognizedText = licensePlate
                                 self.isCameraViewPresented = false
-                                self.isSelectionViewPresented = true
+                                if !self.isCameraViewPresented {
+                                    if self.isAddingCar == true {
+                                        self.isCameraViewPresented = false
+                                        self.isRegistrationViewPresented = true
+                                    } else {
+                                        self.isCameraViewPresented = false
+                                        self.isBlockViewPresented = true
+                                    }
+                                }
                             }
                             break
                         }
@@ -495,6 +506,7 @@ class ViewModel {
             self.user.cars = cars
             self.user.currentCar = newCar
         }
+        completion(.success("Car \(plate) successfully registered"))
     }
 
     func setCurrentCar(plate: String, completion: @escaping (Result<String, Error>) -> Void) {
@@ -518,7 +530,7 @@ class ViewModel {
 
     func blockCar(blocked: String, completion: @escaping (Result<String, Error>) -> Void) {
         guard let currentCar = user.currentCar, currentCar.status == .free else {
-            completion(.failure(NSError(domain: "ViewModelError", code: 6, userInfo: [NSLocalizedDescriptionKey: "Blocking relationship already present for this car"])))
+            completion(.failure(NSError(domain: "ViewModelError", code: 6, userInfo: [NSLocalizedDescriptionKey: "Current car not selected or Blocking relationship already present for current car"])))
             return
         }
         /*
@@ -541,11 +553,12 @@ class ViewModel {
             self.user.cars?[index].status = .parked_blocker
             self.user.currentCar = self.user.cars?[index]
         }
+        completion(.success("\(currentCar.plate) blocks \(blocked)"))
     }
 
     func reportBlock(blocker: String, completion: @escaping (Result<String, Error>) -> Void) {
         guard let currentCar = user.currentCar, currentCar.status == .free else {
-            completion(.failure(NSError(domain: "ViewModelError", code: 7, userInfo: [NSLocalizedDescriptionKey: "Blocking relationship already present for this car"])))
+            completion(.failure(NSError(domain: "ViewModelError", code: 7, userInfo: [NSLocalizedDescriptionKey: "Current car not selected or Blocking relationship already present for this car"])))
             return
         }
         /*
@@ -566,6 +579,7 @@ class ViewModel {
             self.user.cars?[index].status = .parked_blocked
             self.user.currentCar = self.user.cars?[index]
         }
+        completion(.success("\(blocker) blocks \(currentCar.plate)"))
     }
         
 }
