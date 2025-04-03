@@ -255,7 +255,7 @@ struct ContentView: View {
                 Text("🚨 Report Block")
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.red) 
+                    .background(Color.blue) 
                     .foregroundColor(.white)
                     .cornerRadius(10)
             }
@@ -264,6 +264,7 @@ struct ContentView: View {
             }
             .sheet(isPresented: $viewModel.isSelectionViewPresented) {
                 SelectionOptionsView(isPresented: $viewModel.isSelectionViewPresented, recognizedText: $viewModel.recognizedText, viewModel: $viewModel)
+                    .presentationDetents([.fraction(0.50)])
             }
         }
         .padding()

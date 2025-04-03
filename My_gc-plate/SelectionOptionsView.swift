@@ -1,15 +1,6 @@
-//
-//  SelectionOptionsView.swift
-//  My_gc-plate
-//
-//  Created by Studenti on 10/02/25.
-//
-
-import Foundation
 import SwiftUI
 
 struct SelectionOptionsView: View {
-    
     @Binding var isPresented: Bool
     @Binding var recognizedText: String
     @Binding var viewModel: ViewModel
@@ -17,97 +8,82 @@ struct SelectionOptionsView: View {
     @State private var showError = false
     @State private var errorTitle = ""
     @State private var errorMessage = ""
-
+    
     var body: some View {
         VStack(spacing: 20) {
-            Text(recognizedText)
-                .font(.largeTitle)
+            VStack(spacing: 5) {
+                Text("Recognized Plate")
+                    .font(.headline)
+                    .foregroundColor(.gray)
+                
+                Text(recognizedText)
+                    .font(.largeTitle)
+                    .bold()
+            }
+            .padding()
+            
+            Text("What role does this car play?")
+                .font(.title2)
                 .bold()
-                .padding()
+                .padding(.bottom, 10)
             
-            Button(action: {
-                viewModel.registerCar(plate: recognizedText) { result in
-                    switch result {
-                    case .success(let message):
-                        print(message)
-                    case .failure(let error):
-                        self.errorTitle = "Car registration failed"
-                        self.errorMessage = error.localizedDescription
-                        print(error.localizedDescription)
-                        self.showError = true
-                    }
-                    
-                }
-            }) {
-                Text("✅ This is my car")
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.green)
-                    .foregroundColor(.white)
-                    .cornerRadius(10)
-            }
-            
-            Button(action: {
-                viewModel.reportBlock(blocker: recognizedText) { result in
-                    switch result {
-                    case .success(let message):
-                        print(message)
-                    case .failure(let error):
-                        self.errorTitle = "Block report failed"
-                        self.errorMessage = error.localizedDescription
-                        print(error.localizedDescription)
-                        self.showError = true
-                    }
-                }
-            }) {
-                Text("🚧 Mark this car as blocker")
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.orange)
-                    .foregroundColor(.white)
-                    .cornerRadius(10)
-            }
-            
-            Button(action: {
+            CustomButton(title: "Blocked", icon: "hand.raised.fill", color: .red) {
                 viewModel.blockCar(blocked: recognizedText) { result in
-                    switch result {
-                    case .success(let message):
-                        print(message)
-                    case .failure(let error):
-                        self.errorTitle = "Block operation failed"
-                        self.errorMessage = error.localizedDescription
-                        print(error.localizedDescription)
-                        self.showError = true
-                    }
+                    handleResult(result, errorTitle: "Block operation failed")
                 }
-            }) {
-                Text("🚧 Mark my car as blocker")
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.red)
-                    .foregroundColor(.white)
-                    .cornerRadius(10)
             }
             
-            Button(action: {
-                isPresented = false
-            }) {
-                Text("Cancel")
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .cornerRadius(10)
+            CustomButton(title: "Blocker", icon: "exclamationmark.triangle.fill", color: .orange) {
+                viewModel.reportBlock(blocker: recognizedText) { result in
+                    handleResult(result, errorTitle: "Block report failed")
+                }
             }
+            
         }
         .padding()
         .alert("Error", isPresented: $showError) {
-            Button("OK") {
-                isPresented = false // Chiude l'intera view
-            }
+            Button("OK") { isPresented = false }
         } message: {
-            Text(errorTitle)
-                .font(.title3)
-            Text(errorMessage)
+            VStack {
+                Text(errorTitle).font(.headline)
+                Text(errorMessage)
+            }
         }
     }
     
+    private func handleResult(_ result: Result<String, Error>, errorTitle: String) {
+        switch result {
+        case .success(let message):
+            print(message)
+        case .failure(let error):
+            self.errorTitle = errorTitle
+            self.errorMessage = error.localizedDescription
+            self.showError = true
+        }
+    }
+}
+
+// Custom button component
+struct CustomButton: View {
+    let title: String
+    let icon: String
+    let color: Color
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Image(systemName: icon)
+                    .font(.title3)
+                Text(title)
+                    .fontWeight(.semibold)
+            }
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(color)
+            .foregroundColor(.white)
+            .cornerRadius(12)
+            .shadow(radius: 2)
+        }
+    }
 }

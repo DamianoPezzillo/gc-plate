@@ -43,7 +43,7 @@ class ViewModel {
     
     var recognizedText: String = "FH555SV"
     var isCameraViewPresented = false
-    var isSelectionViewPresented = false
+    var isSelectionViewPresented = true
     var isCurrentCarViewPresented = false
     var isTimePickerPresented = false
     
