@@ -36,6 +36,8 @@ enum CarStatus: String, Decodable {
 @Observable
 class ViewModel {
     
+    static var shared = ViewModel()
+    
     var api: API = API.shared
     
     var currentFrame: CGImage?
@@ -60,58 +62,43 @@ class ViewModel {
      
     /*
     var user: User
-    
-    var webSocketManager: WebSocketManager
      */
     private var cameraManager = CameraManager()
     
     /*
-    init() {
-        self.user = User(id: "") // Temporaneamente inizializzato con una stringa vuota
-        self.webSocketManager = WebSocketManager(urlString: "")
-        self.webSocketManager.onEventReceived = { [weak self] event in
-            self?.handleEvent(event: event)
-        }
-        let deviceId = getOrCreateDeviceId()
-        
-        // Solo quando il deviceId è stato recuperato o creato, procedi con l'aggiornamento dell'utente
-        if !deviceId.isEmpty {
-            self.user.id = deviceId // Imposta l'ID dell'utente
-            
-            // Carica i dati dell'utente
-            api.getUserCars(userId: deviceId) { result in
-                switch result {
-                case .success(let cars):
-                    self.user.cars = cars
-                case .failure(let failure):
-                    print("Failed to load registered cars: \(failure.localizedDescription)")
-                }
-            }
-            
-            api.getCurrentCar(userId: deviceId) { result in
-                switch result {
-                case .success(let car):
-                    self.user.currentCar = car
-                case .failure(let failure):
-                    print("Failed to load current car: \(failure.localizedDescription)")
-                }
-            }
-            
-            // Avvia la connessione WebSocket quando il ViewModel viene creato
-            webSocketManager.connect()
-            
-        } else {
-            print("Error: Device ID could not be created.")
-        }
-    }
-    
-    deinit {
-        // Disconnessione WebSocket quando il ViewModel viene deallocato
-        webSocketManager.disconnect()
-    }
+ init() {
+         self.user = User(id: "")
+         
+         let deviceId = getOrCreateDeviceId()
+         
+         if !deviceId.isEmpty {
+             self.user.id = deviceId
+             
+             // Carica i dati dell'utente
+             api.getUserCars(userId: deviceId) { result in
+                 switch result {
+                 case .success(let cars):
+                     self.user.cars = cars
+                 case .failure(let failure):
+                     print("Failed to load registered cars: \(failure.localizedDescription)")
+                 }
+             }
+             
+             api.getCurrentCar(userId: deviceId) { result in
+                 switch result {
+                 case .success(let car):
+                     self.user.currentCar = car
+                 case .failure(let failure):
+                     print("Failed to load current car: \(failure.localizedDescription)")
+                 }
+             }
+         } else {
+             print("Error: Device ID could not be created.")
+         }
+     }
     */
     
-    private func handleEvent(event: Event) {
+    func handleEvent(event: Event) {
         switch event.type {
         case .blockedByUserB:
             if let index = self.user.cars?.firstIndex(where: {$0.plate == event.blockingUserId}) {

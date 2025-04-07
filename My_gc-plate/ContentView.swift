@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var viewModel = ViewModel()
+    @State private var viewModel = ViewModel.shared
     
     // Variabili per l'alert
     @State private var alertTitle: String = ""
